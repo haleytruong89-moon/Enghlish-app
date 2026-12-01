@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { studentDeskCopy as c } from "@/lib/copy/vi";
-import { todayVn } from "@/lib/inquiries/dates";
+import { daysBetween, todayVn } from "@/lib/inquiries/dates";
 import { formatDateVi } from "@/lib/inquiries/format";
 import { filterHistory, historyCounts, type HistoryFilter } from "@/lib/student/history";
 import type { HistoryRow } from "@/lib/student/types";
@@ -35,6 +35,7 @@ function Item({ r }: { r: HistoryRow }) {
         className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${r.seen ? "bg-[#e3ece8] text-[#1d4136]" : "bg-[#f1efe9] text-ink"}`}
       >
         {r.seen ? c.statusSeen : c.statusWaiting}
+        {r.seen ? null : <span className="font-normal" data-testid="history-waiting-days"> · {c.waitingFor(daysBetween(day, todayVn()))}</span>}
       </span>
       {href ? (
         <Link href={href} className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-medium text-accent no-underline hover:border-accent">

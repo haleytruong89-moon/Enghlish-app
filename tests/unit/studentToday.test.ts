@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseToday } from "@/lib/student/shape";
-import { pickContinue, sortTasks, summarize, taskHref } from "@/lib/student/today";
+import { groupToday, isEarlier, pickContinue, sortTasks, summarize, summarizeToday, taskHref } from "@/lib/student/today";
 import type { Task } from "@/lib/student/types";
 
 const task = (o: Partial<Task>): Task => ({
@@ -73,5 +73,30 @@ describe("parseToday", () => {
     const [t] = parseToday({ items: [{ kind: "app", activity_id: "a", title: "U5", due_on: "2026-11-20", opens_on: "2026-11-10", time_min: 25, doable: true, has_draft: true, draft_at: "x", items_filled: 12, items_total: 30, score: 9 }] });
     expect(t).toMatchObject({ kind: "app", activityId: "a", filled: 12, total: 30, hasDraft: true });
     expect(t).not.toHaveProperty("score");
+  });
+});
+
+describe("02/12 · audit CQ1/CQ3: work from earlier days leaves the top of Hôm nay", () => {
+  const TODAY = "2026-12-01";
+  const old = task({ activityId: "old", title: "Tuần 1", dueOn: "2026-11-19", timeMin: 45 });
+  const now1 = task({ activityId: "now", title: "Unit 15", dueOn: "2026-12-01", timeMin: 10 });
+  const later = task({ activityId: "later", title: "Review 7", dueOn: "2026-12-05", timeMin: 40 });
+  const rev = task({ kind: "revision", activityId: "rev", dueOn: "2026-11-10" });
+  it("past due (not a revision) goes to 'earlier', most recent due first; due today stays in the work of now", () => {
+    const older = task({ activityId: "older", dueOn: "2026-11-01" });
+    const g = groupToday([older, old, now1, later, rev], TODAY);
+    expect(g.main.map((t) => t.activityId)).toEqual(["rev", "now", "later"]);
+    expect(g.earlier.map((t) => t.activityId)).toEqual(["old", "older"]);
+    expect(isEarlier(now1, TODAY)).toBe(false);
+  });
+  it("Việc tiếp theo is the work of now, even when old work has an earlier due date or a draft", () => {
+    expect(pickContinue([old, now1, later], TODAY)).toEqual({ task: now1, resume: false });
+    const oldDraft = { ...old, hasDraft: true, draftAt: "2026-11-18T00:00:00Z" };
+    expect(pickContinue([oldDraft, now1], TODAY)).toEqual({ task: now1, resume: false });
+    expect(pickContinue([oldDraft], TODAY)).toEqual({ task: oldDraft, resume: true });
+  });
+  it("the lead counts the work of now (count + minutes) and says apart how many are earlier; summarize stays the whole count", () => {
+    expect(summarizeToday([old, now1, later], TODAY)).toEqual({ count: 2, minutes: 50, earlier: 1 });
+    expect(summarize([old, now1, later]).count).toBe(3);
   });
 });

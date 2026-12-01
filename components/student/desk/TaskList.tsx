@@ -2,7 +2,7 @@ import Link from "next/link";
 import { studentDeskCopy as c } from "@/lib/copy/vi";
 import { todayVn } from "@/lib/inquiries/dates";
 import type { StudentPracticeItem } from "@/lib/practice/types";
-import { sortTasks, taskHref, taskKey } from "@/lib/student/today";
+import { groupToday, taskHref, taskKey } from "@/lib/student/today";
 import type { Task } from "@/lib/student/types";
 import { PracticeCard } from "./PracticeCard";
 import { dueText, kindLabel, modeText, offLabelText, purposeChip, taskTitle } from "./taskText";
@@ -48,34 +48,52 @@ function TaskRow({ task, hasCard }: { task: Task; hasCard: boolean }) {
   );
 }
 
+/** One task in the list: a link / PDF task that has its card (open, send photos) IS that card, in its place (02/12, audit CQ2: never twice). */
+function Entry({ task, cards }: { task: Task; cards: Map<string, StudentPracticeItem> }) {
+  const card = task.assignmentId ? cards.get(task.assignmentId) : undefined;
+  if (card) {
+    return (
+      <li data-testid="task-card" data-activity={task.assignmentId ?? ""}>
+        <PracticeCard item={card} />
+      </li>
+    );
+  }
+  return <TaskRow task={task} hasCard={false} />;
+}
+
 /**
- * "Việc cần làm": the tasks the child can do in the app, ordered by lib/student/today.ts (they are the ones counted). Steps with the tutor / on paper are
- * listed apart and not counted. A link / PDF task has its card (open, send photos) below; once sent, the card stays in "Vừa gửi" for the rest of the
- * day while the tutor has not looked at it, so "Sửa lại" is still there. App / topic / revision steps open /activities/[id].
+ * "Việc cần làm": the tasks the child can do now, ordered by lib/student/today.ts; work whose due date has passed sits below in "Bài từ những ngày
+ * trước" (02/12). Steps with the tutor / on paper are listed apart and not counted. Once sent, a link card stays in "Vừa gửi" for the rest of the day
+ * while the tutor has not looked at it, so "Sửa lại" is still there. App / topic / revision steps open /activities/[id].
  */
-export function TaskList({ tasks, practice, now = new Date() }: { tasks: Task[]; practice: StudentPracticeItem[]; now?: Date }) {
-  const sorted = sortTasks(tasks);
-  const open = sorted.filter((t) => t.doable);
-  const off = sorted.filter((t) => !t.doable);
+export function TaskList({ tasks, practice, now = new Date(), today: givenToday }: { tasks: Task[]; practice: StudentPracticeItem[]; now?: Date; today?: string }) {
+  const today = givenToday ?? todayVn(now);
+  const { main: open, earlier, off } = groupToday(tasks, today);
   const cards = new Map(practice.map((p) => [p.assignmentId, p]));
-  const openCards = open.filter((t) => t.assignmentId && cards.has(t.assignmentId));
-  const today = todayVn(now);
   const sent = practice.filter((p) => p.submission && !p.reviewed && todayVn(new Date(p.submission.submittedAt)) === today);
   return (
     <section aria-labelledby="tasks-title" className="flex flex-col gap-3" data-testid="task-list">
       <h2 id="tasks-title" className="text-lg font-bold">{c.tasksTitle}</h2>
-      {open.length === 0 ? (
+      {open.length === 0 && earlier.length === 0 ? (
         <p className="rounded-2xl border border-line bg-white p-4 text-muted" data-testid="no-tasks">{c.noTasks}</p>
-      ) : (
+      ) : open.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {open.map((t) => (
-            <TaskRow key={taskKey(t)} task={t} hasCard={Boolean(t.assignmentId && cards.has(t.assignmentId))} />
+            <Entry key={taskKey(t)} task={t} cards={cards} />
           ))}
         </ul>
-      )}
-      {openCards.map((t) => (
-        <PracticeCard key={t.assignmentId} item={cards.get(t.assignmentId!)!} />
-      ))}
+      ) : null}
+      {earlier.length > 0 ? (
+        <section aria-labelledby="earlier-title" className="flex flex-col gap-2" data-testid="earlier-list">
+          <h3 id="earlier-title" className="mt-2 text-[15px] font-bold">{c.earlierTitle}</h3>
+          <p className="-mt-1 text-[13px] text-muted">{c.earlierNote}</p>
+          <ul className="flex flex-col gap-2">
+            {earlier.map((t) => (
+              <Entry key={taskKey(t)} task={t} cards={cards} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {off.length > 0 ? (
         <>
           <h3 className="mt-2 text-[15px] font-bold" data-testid="off-app-title">{c.offAppTitle}</h3>

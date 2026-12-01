@@ -103,7 +103,13 @@ describe("Đã làm", () => {
     expect(rows[1]!.textContent).toContain(studentDeskCopy.offline);
     expect(rows[1]!.querySelector("a")!.getAttribute("href")).toBe("/done/x");
     expect(rows[0]!.querySelector("a")!.getAttribute("href")).toBe("/activities/a");
-    expect(screen.getAllByTestId("history-status").every((s) => s.textContent === studentDeskCopy.statusWaiting)).toBe(true);
+    // 02/12 (audit CQ4): a waiting piece says how long it has waited
+    expect(screen.getAllByTestId("history-status").every((s) => s.textContent!.startsWith(studentDeskCopy.statusWaiting))).toBe(true);
+    expect(screen.getAllByTestId("history-waiting-days")).toHaveLength(2);
+  });
+  it("02/12: 'đã chờ n ngày' from the day it was sent; 'nộp hôm nay' on the same day; a seen piece has no wait line", () => {
+    expect(studentDeskCopy.waitingFor(0)).toBe("nộp hôm nay");
+    expect(studentDeskCopy.waitingFor(5)).toBe("đã chờ 5 ngày");
   });
   it("empty states", () => {
     const { unmount } = render(<HistoryList rows={[]} olderHref={null} total={0} waiting={0} />);
