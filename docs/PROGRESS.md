@@ -2477,7 +2477,9 @@ Tour chung: bước "Giao bài" nhắc nút "? Cách dùng AI". `GuidedTour` dù
 |---|---|
 | CQ1 | Bài đã qua hạn (trừ "Sửa bài") rời đầu danh sách, xuống nhóm **"Bài từ những ngày trước"** (hạn gần nhất trước), không tự ẩn (D4). "Việc tiếp theo" / "Làm tiếp" lấy bài của bây giờ trước; chỉ khi không còn bài nào mới lấy bài cũ. **Con vẫn không bao giờ thấy chữ "quá hạn"** (luật cũ của UX_COPY_GUIDE); ngày hạn vẫn hiện như cũ. |
 | CQ2 | Bài link / PDF có thẻ thì chỉ hiện **thẻ**, đúng chỗ trong danh sách (bỏ dòng trùng). |
-| CQ3 | Dòng đầu chỉ đếm việc của bây giờ: "Còn 2 việc · khoảng 50 phút · 1 bài từ những ngày trước". Số cho Study Launcher (`eng_my_today_count`) **không đổi** (vẫn đếm tất cả). |
-| CQ4 | Đã làm: bài chờ ghi "Chờ thầy/cô xem · đã chờ n ngày" ("nộp hôm nay"). Hôm nay: dòng "Thầy/cô vừa gửi n lời nhắn mới cho bạn · Đọc lời nhắn →" khi có góp ý mới từ lần con mở Đã xem gần nhất trên máy đó. |
+| CQ3 | Dòng đầu chỉ đếm việc của bây giờ: "Còn 2 việc · khoảng 50 phút · 1 việc từ những ngày trước". Số cho Study Launcher (`eng_my_today_count`) **không đổi** (vẫn đếm tất cả). |
+| CQ4 | Đã làm: bài chờ ghi "Chờ thầy/cô xem · đã chờ n ngày" ("nộp hôm nay"). Hôm nay: dòng "Thầy/cô vừa xem n bài của bạn · Mở Đã xem →" (cùng số với dấu "Mới" của tab Đã xem). |
+
+Sau rà soát: bài giao hôm nay mà hạn ghi lùi về trước (ghi bài cô giao trên lớp) vẫn tính là việc của bây giờ; bản nháp lưu hôm qua hoặc hôm nay vẫn giữ "Làm tiếp" dù hạn vừa qua; số trên màn của con đều nằm trong `data-count="work"`. Biết trước: "đã chờ n ngày" tính từ lần gửi mới nhất (gửi lại thì đếm lại), và bài người lớn ghi hộ cũng hiện số ngày chờ.
 
 Đổi so với audit: CQ3 không làm dạng "Hôm nay: 1 bài" (app chưa có khái niệm "việc của riêng hôm nay"), mà đếm việc chưa qua hạn. Bàn giao Project C: Launcher vẫn hiện tổng số việc còn lại (gồm bài từ những ngày trước); nếu muốn chỉ đếm việc của bây giờ thì hai bên thống nhất rồi đổi `eng_my_today_count` (cần SQL).

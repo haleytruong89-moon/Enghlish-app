@@ -450,6 +450,6 @@ Khác với kế hoạch: câu giới thiệu "Mỗi điều là một việc {t
 
 ## Hôm nay của con · Đợt 1 (02/12/2026)
 - `studentDeskCopy.earlierTitle` "Bài từ những ngày trước" + `earlierNote`; `leadEarlier(n)` trong dòng đầu. **Không** dùng "quá hạn", "trễ", "muộn" với con.
-- `waitingFor(days)` "nộp hôm nay" / "đã chờ n ngày" sau "Chờ thầy/cô xem" ở Đã làm.
-- `newFeedback(n)` + `newFeedbackOpen` "Đọc lời nhắn →" trên Hôm nay.
+- `waitingToday` "nộp hôm nay" / `waitingStart` + `waitingDays(n)` "đã chờ n ngày" (số trong `data-count="work"`) sau "Chờ thầy/cô xem" ở Đã làm.
+- `newFeedbackStart` + `newFeedbackCount(n)` + `newFeedbackEnd` "Thầy/cô vừa xem n bài của bạn" + `newFeedbackOpen` "Mở Đã xem →" trên Hôm nay (cùng số với dấu "Mới"); `leadEarlier(n)` "n việc từ những ngày trước".
 

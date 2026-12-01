@@ -87,6 +87,18 @@ describe("02/12 · audit CQ1–CQ4 on Hôm nay", () => {
     expect(screen.getByTestId("today-lead").textContent).toBe(`${studentDeskCopy.leadStart}${studentDeskCopy.leadCount(1)}${studentDeskCopy.leadMinutes(10)} · ${studentDeskCopy.leadEarlier(1)}`);
     expect(document.body.textContent).not.toMatch(/quá hạn/i);
   });
+  it("only earlier work left: no 'no tasks' message, the lead names it, the note does not mention today's work, Việc tiếp theo is the old piece", () => {
+    render(<TodayView alias="Nguyên" color="#2B5D4F" tasks={[old]} practice={[]} review={null} today={TODAY} />);
+    expect(screen.queryByTestId("no-tasks")).toBeNull();
+    expect(screen.getByTestId("today-lead").textContent).toBe(`${studentDeskCopy.leadStart}${studentDeskCopy.leadEarlier(1)}`);
+    expect(screen.getByTestId("earlier-list").textContent).toContain(studentDeskCopy.earlierNoteOnly);
+    expect(screen.getByTestId("continue-card")).toBeTruthy();
+  });
+  it("a link card in the earlier group is the card, once", () => {
+    const oldLink = { ...link, dueOn: "2026-11-20", opensOn: "2026-11-15" };
+    render(<TodayView alias="Nguyên" color="#2B5D4F" tasks={[oldLink]} practice={[card]} review={null} today={TODAY} />);
+    expect(screen.getByTestId("earlier-list").querySelectorAll('[data-testid="practice-card"]')).toHaveLength(1);
+  });
   it("a link task with its card shows once: the card, in its place in the list", () => {
     render(<TodayView alias="Nguyên" color="#2B5D4F" tasks={[link]} practice={[card]} review={null} today={TODAY} />);
     expect(screen.getAllByTestId("practice-card")).toHaveLength(1);
@@ -101,7 +113,8 @@ describe("02/12 · new feedback line on Hôm nay", () => {
     window.localStorage.setItem(seenMemoKey("l1"), "2026-11-20T00:00:00Z");
     const { NewFeedbackLine } = await import("@/components/student/desk/NewFeedbackLine");
     const { unmount } = render(<NewFeedbackLine learnerId="l1" seenTimes={["2026-11-25T00:00:00Z", "2026-11-26T00:00:00Z", "2026-11-10T00:00:00Z"]} />);
-    expect(screen.getByTestId("new-feedback").textContent).toContain(studentDeskCopy.newFeedback(2));
+    expect(screen.getByTestId("new-feedback").textContent).toContain(`${studentDeskCopy.newFeedbackStart}2 bài${studentDeskCopy.newFeedbackEnd}`);
+    expect(screen.getByTestId("new-feedback").querySelector('[data-count="work"]')!.textContent).toBe("2 bài");
     expect(within(screen.getByTestId("new-feedback")).getByRole("link").getAttribute("href")).toBe("/seen");
     unmount();
     render(<NewFeedbackLine learnerId="l1" seenTimes={["2026-11-10T00:00:00Z"]} />);

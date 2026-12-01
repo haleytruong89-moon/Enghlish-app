@@ -1,6 +1,6 @@
 /** W4b · Hôm nay (plan 3.1): the order of the child's tasks, the "Làm tiếp" card, the line "còn n việc · khoảng m phút". Pure. */
 import { weekdayNames } from "@/lib/copy/vi";
-import { todayVn } from "@/lib/inquiries/dates";
+import { addDays, todayVn } from "@/lib/inquiries/dates";
 import type { Task } from "./types";
 
 /** Can the child open this in the app (or in its own card)? A step with the tutor / on paper is listed but never opened. */
@@ -38,7 +38,9 @@ export type Continue = { task: Task; /** true = "Làm tiếp" (a draft exists), 
  * an adult removes work that is no longer needed.
  */
 export function isEarlier(t: Task, today: string): boolean {
-  return t.doable && t.kind !== "revision" && t.dueOn !== null && t.dueOn < today;
+  // A piece given today with a due date already past (homework logged after the class) is work of now: the later of due and opening day counts.
+  const last = t.dueOn !== null && t.dueOn > t.opensOn ? t.dueOn : t.opensOn;
+  return t.doable && t.kind !== "revision" && t.dueOn !== null && last < today;
 }
 
 export type TodayGroups = { main: Task[]; earlier: Task[]; off: Task[] };
@@ -54,15 +56,20 @@ export function groupToday(tasks: readonly Task[], today: string): TodayGroups {
  * The "Làm tiếp" card: a task of the app with a draft (newest edit); none → "Việc tiếp theo" = the first openable task of the list. Work of now comes
  * before earlier work (a draft left on a task from last week no longer holds the card); only when there is nothing of now does earlier work get it.
  */
-export function pickContinue(tasks: readonly Task[], today: string = todayVn()): Continue | null {
+export function pickContinue(tasks: readonly Task[], today: string): Continue | null {
   const { main, earlier } = groupToday(tasks, today);
-  for (const list of [main, earlier]) {
-    const resumed = list.find((t) => t.hasDraft && t.doable && t.activityId !== null);
-    if (resumed) return { task: resumed, resume: true };
-    const next = list.find(isOpenable);
-    if (next) return { task: next, resume: false };
-  }
-  return null;
+  const draft = (t: Task) => t.hasDraft && t.doable && t.activityId !== null;
+  const resumed = main.find(draft);
+  if (resumed) return { task: resumed, resume: true };
+  // A draft touched today or yesterday keeps "Làm tiếp" even if its due date just passed (saved at 23:50, opened at 00:05).
+  const recent = earlier.find((t) => draft(t) && t.draftAt !== null && todayVn(new Date(t.draftAt)) >= addDays(today, -1));
+  if (recent) return { task: recent, resume: true };
+  const next = main.find(isOpenable);
+  if (next) return { task: next, resume: false };
+  const oldDraft = earlier.find(draft);
+  if (oldDraft) return { task: oldDraft, resume: true };
+  const old = earlier.find(isOpenable);
+  return old ? { task: old, resume: false } : null;
 }
 
 /**

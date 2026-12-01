@@ -86,7 +86,7 @@ export function TaskList({ tasks, practice, now = new Date(), today: givenToday 
       {earlier.length > 0 ? (
         <section aria-labelledby="earlier-title" className="flex flex-col gap-2" data-testid="earlier-list">
           <h3 id="earlier-title" className="mt-2 text-[15px] font-bold">{c.earlierTitle}</h3>
-          <p className="-mt-1 text-[13px] text-muted">{c.earlierNote}</p>
+          <p className="-mt-1 text-[13px] text-muted">{open.length > 0 ? c.earlierNote : c.earlierNoteOnly}</p>
           <ul className="flex flex-col gap-2">
             {earlier.map((t) => (
               <Entry key={taskKey(t)} task={t} cards={cards} />

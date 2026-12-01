@@ -45,7 +45,7 @@ export function TodayView({
       <header className="flex flex-col gap-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <time dateTime={todayVn()} className="text-[13px] text-muted">{todayLine()}</time>
+            <time dateTime={today} className="text-[13px] text-muted">{todayLine()}</time>
             <h1 className="text-3xl font-bold" style={{ color }}>{c.greeting(alias)}</h1>
           </div>
           {week ? <GoalChip streak={week.streak} /> : null}

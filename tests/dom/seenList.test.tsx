@@ -107,9 +107,13 @@ describe("Đã làm", () => {
     expect(screen.getAllByTestId("history-status").every((s) => s.textContent!.startsWith(studentDeskCopy.statusWaiting))).toBe(true);
     expect(screen.getAllByTestId("history-waiting-days")).toHaveLength(2);
   });
-  it("02/12: 'đã chờ n ngày' from the day it was sent; 'nộp hôm nay' on the same day; a seen piece has no wait line", () => {
-    expect(studentDeskCopy.waitingFor(0)).toBe("nộp hôm nay");
-    expect(studentDeskCopy.waitingFor(5)).toBe("đã chờ 5 ngày");
+  it("02/12: 'đã chờ n ngày' from the VN day it was sent (the number in data-count=work); 'nộp hôm nay' on the same day; a seen piece has no wait line", () => {
+    render(<HistoryList today="2026-12-02" rows={[row("a", false, { submittedAt: "2026-11-27T17:30:00Z" }), row("b", false, { submittedAt: "2026-12-02T01:00:00Z" }), row("c", true)]} olderHref={null} total={3} waiting={2} />);
+    const w = screen.getAllByTestId("history-waiting-days");
+    expect(w).toHaveLength(2);
+    expect(w[0]!.textContent).toBe(` · ${studentDeskCopy.waitingStart}4 ngày`);
+    expect(w[0]!.querySelector('[data-count="work"]')!.textContent).toBe("4 ngày");
+    expect(w[1]!.textContent).toBe(` · ${studentDeskCopy.waitingToday}`);
   });
   it("empty states", () => {
     const { unmount } = render(<HistoryList rows={[]} olderHref={null} total={0} waiting={0} />);
