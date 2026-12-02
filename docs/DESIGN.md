@@ -757,3 +757,9 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - `aiTourSteps(aiAllowed)` trỏ `studio-steps`, `tour-ai-name`, `tour-ai-test`, `tour-ai-key`, `studio-start-ai` / `studio-manual`, `ai-guide-link`; target `-` = hiện giữa màn hình.
 - `StudioSteps({ stage })`: `upload` (Tạo bài từ đề) · `extracting` / `draft` / `failed` · `approved` (chưa giao) / `assigned` (trang Duyệt đề).
 - `/learners/[id]/help/ai`: trang đọc, quyền `studio:read` (thầy/cô của em, phụ huynh), mục "Bài tập" sáng trên cột trái (`lib/shell/paths.ts`); chữ ở `aiGuideCopy.page`. Unit chọn lúc tải đề chỉ để đặt tên; "Unit của bài" chọn lúc Giao (trang hướng dẫn nói rõ).
+
+### 19.43. Hôm nay của con · Đợt 1 (không SQL)
+
+- `lib/student/today.ts`: `isEarlier(t, today)` (làm được, không phải sửa bài, `dueOn < today`), `groupToday` → `{ main, earlier, off }`, `pickContinue(tasks, today)` ưu tiên `main`, `summarizeToday` (đếm `main`, kèm số `earlier`); `summarize` giữ nguyên = `eng_my_today_count`.
+- `TaskList`: bài link / PDF có thẻ hiện thẻ tại chỗ (`task-card`), nhóm `earlier-list`. `NewFeedbackLine` (client) dùng `countNew` như huy hiệu "Mới" của tab Đã xem.
+

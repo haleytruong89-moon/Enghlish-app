@@ -1,5 +1,6 @@
 /** W4b · Hôm nay (plan 3.1): the order of the child's tasks, the "Làm tiếp" card, the line "còn n việc · khoảng m phút". Pure. */
 import { weekdayNames } from "@/lib/copy/vi";
+import { addDays, todayVn } from "@/lib/inquiries/dates";
 import type { Task } from "./types";
 
 /** Can the child open this in the app (or in its own card)? A step with the tutor / on paper is listed but never opened. */
@@ -31,13 +32,53 @@ export function sortTasks(tasks: readonly Task[]): Task[] {
 
 export type Continue = { task: Task; /** true = "Làm tiếp" (a draft exists), false = "Việc tiếp theo". */ resume: boolean };
 
-/** The "Làm tiếp" card: a task of the app with a draft (newest edit); none → "Việc tiếp theo" = the first openable task of the list. */
-export function pickContinue(tasks: readonly Task[]): Continue | null {
+/**
+ * 02/12 (audit CQ1, parent D4): a task whose due date has passed (not a revision) leaves the top of Hôm nay for its own group "Bài từ những ngày
+ * trước", below the work of now. Nothing is hidden and the child never reads the words "quá hạn" (UX_COPY_GUIDE: the child never sees them);
+ * an adult removes work that is no longer needed.
+ */
+export function isEarlier(t: Task, today: string): boolean {
+  // A piece given today with a due date already past (homework logged after the class) is work of now: the later of due and opening day counts.
+  const last = t.dueOn !== null && t.dueOn > t.opensOn ? t.dueOn : t.opensOn;
+  return t.doable && t.kind !== "revision" && t.dueOn !== null && last < today;
+}
+
+export type TodayGroups = { main: Task[]; earlier: Task[]; off: Task[] };
+
+/** main = what to do now (sortTasks order); earlier = past due, the most recent due date first; off = with the tutor / on paper. */
+export function groupToday(tasks: readonly Task[], today: string): TodayGroups {
   const sorted = sortTasks(tasks);
-  const resumed = sorted.find((t) => t.hasDraft && t.doable && t.activityId !== null);
+  const earlier = sorted.filter((t) => isEarlier(t, today)).sort((a, b) => byText(b.dueOn ?? "", a.dueOn ?? ""));
+  return { main: sorted.filter((t) => t.doable && !isEarlier(t, today)), earlier, off: sorted.filter((t) => !t.doable) };
+}
+
+/**
+ * The "Làm tiếp" card: a task of the app with a draft (newest edit); none → "Việc tiếp theo" = the first openable task of the list. Work of now comes
+ * before earlier work (a draft left on a task from last week no longer holds the card); only when there is nothing of now does earlier work get it.
+ */
+export function pickContinue(tasks: readonly Task[], today: string): Continue | null {
+  const { main, earlier } = groupToday(tasks, today);
+  const draft = (t: Task) => t.hasDraft && t.doable && t.activityId !== null;
+  const resumed = main.find(draft);
   if (resumed) return { task: resumed, resume: true };
-  const next = sorted.find(isOpenable);
-  return next ? { task: next, resume: false } : null;
+  // A draft touched today or yesterday keeps "Làm tiếp" even if its due date just passed (saved at 23:50, opened at 00:05).
+  const recent = earlier.find((t) => draft(t) && t.draftAt !== null && todayVn(new Date(t.draftAt)) >= addDays(today, -1));
+  if (recent) return { task: recent, resume: true };
+  const next = main.find(isOpenable);
+  if (next) return { task: next, resume: false };
+  const oldDraft = earlier.find(draft);
+  if (oldDraft) return { task: oldDraft, resume: true };
+  const old = earlier.find(isOpenable);
+  return old ? { task: old, resume: false } : null;
+}
+
+/**
+ * 02/12 (audit CQ3): the lead of Hôm nay counts the work of now only (count + minutes), and says apart how many are from earlier days, so a
+ * pile of old work no longer reads as "khoảng 97 phút". `summarize` below stays the whole count (= eng_my_today_count, Study Launcher).
+ */
+export function summarizeToday(tasks: readonly Task[], today: string): { count: number; minutes: number | null; earlier: number } {
+  const { main, earlier } = groupToday(tasks, today);
+  return { ...summarize(main), earlier: earlier.length };
 }
 
 /**

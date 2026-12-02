@@ -2468,3 +2468,18 @@ Sau rà soát: sửa lỗi tour chạy vòng lặp khi mở (trang bị lỗi tr
 | Trang **"Hướng dẫn dùng AI soạn đề"** `/learners/[id]/help/ai` | AI làm gì / không làm gì · 3 bước · để AI đọc tốt · khi duyệt nháp · khi AI báo lỗi · chi phí · không cần AI. Mở từ "Đọc hướng dẫn dùng AI →" trên thanh 3 bước. |
 
 Tour chung: bước "Giao bài" nhắc nút "? Cách dùng AI". `GuidedTour` dùng chung cho cả hai tour (`components/tour/GuidedTour.tsx`).
+
+## Đợt 1 sau audit màn con + bố mẹ: Hôm nay của con (02/12/2026)
+
+**Không có SQL**, không AI. Audit 01/12 (Doc "Audit màn của con và của bố mẹ"), phụ huynh chọn D1–D6 qua hộp hỏi 01/12. Đợt 1 = CQ1–CQ4.
+
+| Mã | Sau sửa |
+|---|---|
+| CQ1 | Bài đã qua hạn (trừ "Sửa bài") rời đầu danh sách, xuống nhóm **"Bài từ những ngày trước"** (hạn gần nhất trước), không tự ẩn (D4). "Việc tiếp theo" / "Làm tiếp" lấy bài của bây giờ trước; chỉ khi không còn bài nào mới lấy bài cũ. **Con vẫn không bao giờ thấy chữ "quá hạn"** (luật cũ của UX_COPY_GUIDE); ngày hạn vẫn hiện như cũ. |
+| CQ2 | Bài link / PDF có thẻ thì chỉ hiện **thẻ**, đúng chỗ trong danh sách (bỏ dòng trùng). |
+| CQ3 | Dòng đầu chỉ đếm việc của bây giờ: "Còn 2 việc · khoảng 50 phút · 1 việc từ những ngày trước". Số cho Study Launcher (`eng_my_today_count`) **không đổi** (vẫn đếm tất cả). |
+| CQ4 | Đã làm: bài chờ ghi "Chờ thầy/cô xem · đã chờ n ngày" ("nộp hôm nay"). Hôm nay: dòng "Thầy/cô vừa xem n bài của bạn · Mở Đã xem →" (cùng số với dấu "Mới" của tab Đã xem). |
+
+Sau rà soát: bài giao hôm nay mà hạn ghi lùi về trước (ghi bài cô giao trên lớp) vẫn tính là việc của bây giờ; bản nháp lưu hôm qua hoặc hôm nay vẫn giữ "Làm tiếp" dù hạn vừa qua; số trên màn của con đều nằm trong `data-count="work"`. Biết trước: "đã chờ n ngày" tính từ lần gửi mới nhất (gửi lại thì đếm lại), và bài người lớn ghi hộ cũng hiện số ngày chờ.
+
+Đổi so với audit: CQ3 không làm dạng "Hôm nay: 1 bài" (app chưa có khái niệm "việc của riêng hôm nay"), mà đếm việc chưa qua hạn. Bàn giao Project C: Launcher vẫn hiện tổng số việc còn lại (gồm bài từ những ngày trước); nếu muốn chỉ đếm việc của bây giờ thì hai bên thống nhất rồi đổi `eng_my_today_count` (cần SQL).

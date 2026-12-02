@@ -102,7 +102,7 @@ test.describe("An (thử): reading step, writing step, receipts", () => {
     await page.goto("/done"); // …it is in "Đã làm", waiting for the tutor
     const sentRow = page.getByTestId("history-row").filter({ hasText: AN_TITLE }).first();
     await expect(sentRow).toBeVisible();
-    await expect(sentRow.getByTestId("history-status")).toHaveText(studentDeskCopy.statusWaiting);
+    await expect(sentRow.getByTestId("history-status")).toContainText(studentDeskCopy.statusWaiting);
   });
 
   test("a one-time check cannot be done twice: the page has no form any more and the API says 409", async ({ page }) => {

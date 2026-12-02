@@ -448,3 +448,8 @@ Khác với kế hoạch: câu giới thiệu "Mỗi điều là một việc {t
 ## Hướng dẫn dùng AI (27/11/2026)
 - `aiGuideCopy`: nút "Cách dùng AI"; thanh 3 bước "Tải đề + đáp án → Duyệt nháp → Giao" + một dòng việc cần làm theo trạng thái; trang "Hướng dẫn dùng AI soạn đề" chia mục ngắn, câu mệnh lệnh nhẹ, luôn nói rõ "AI chỉ soạn nháp, con chỉ thấy khi đã duyệt và giao".
 
+## Hôm nay của con · Đợt 1 (02/12/2026)
+- `studentDeskCopy.earlierTitle` "Bài từ những ngày trước" + `earlierNote`; `leadEarlier(n)` trong dòng đầu. **Không** dùng "quá hạn", "trễ", "muộn" với con.
+- `waitingToday` "nộp hôm nay" / `waitingStart` + `waitingDays(n)` "đã chờ n ngày" (số trong `data-count="work"`) sau "Chờ thầy/cô xem" ở Đã làm.
+- `newFeedbackStart` + `newFeedbackCount(n)` + `newFeedbackEnd` "Thầy/cô vừa xem n bài của bạn" + `newFeedbackOpen` "Mở Đã xem →" trên Hôm nay (cùng số với dấu "Mới"); `leadEarlier(n)` "n việc từ những ngày trước".
+

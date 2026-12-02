@@ -1,3 +1,4 @@
+import { todayVn } from "@/lib/inquiries/dates";
 import { notFound, redirect } from "next/navigation";
 import { HistoryList } from "@/components/student/desk/HistoryList";
 import { StudentDeskShell } from "@/components/student/desk/StudentDeskShell";
@@ -23,7 +24,7 @@ export default async function DonePage({ searchParams }: { searchParams: Promise
           <h1 className="text-3xl font-bold">{c.doneTitle}</h1>
           <p className="mt-1 text-muted">{c.doneIntro}</p>
         </div>
-        {page ? <HistoryList rows={page.rows} total={page.total} waiting={page.waiting} olderHref={olderHref} /> : <p className="rounded-2xl border border-line bg-white p-4" data-testid="desk-unavailable">{c.unavailable}</p>}
+        {page ? <HistoryList rows={page.rows} total={page.total} waiting={page.waiting} olderHref={olderHref} today={todayVn()} /> : <p className="rounded-2xl border border-line bg-white p-4" data-testid="desk-unavailable">{c.unavailable}</p>}
       </div>
     </StudentDeskShell>
   );

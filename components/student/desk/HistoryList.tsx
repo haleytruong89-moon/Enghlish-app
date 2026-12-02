@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { studentDeskCopy as c } from "@/lib/copy/vi";
-import { todayVn } from "@/lib/inquiries/dates";
+import { daysBetween, todayVn } from "@/lib/inquiries/dates";
 import { formatDateVi } from "@/lib/inquiries/format";
 import { filterHistory, historyCounts, type HistoryFilter } from "@/lib/student/history";
 import type { HistoryRow } from "@/lib/student/types";
@@ -13,7 +13,21 @@ function title(r: HistoryRow): string {
   return r.kind === "topic" && r.activityType ? `${r.title} · ${activityLabels[r.activityType] ?? fallbackLabels.activity}` : r.title;
 }
 
-function Item({ r }: { r: HistoryRow }) {
+function Waiting({ days }: { days: number }) {
+  return (
+    <span className="font-normal" data-testid="history-waiting-days">
+      {" · "}
+      {days <= 0 ? c.waitingToday : (
+        <>
+          {c.waitingStart}
+          <span data-count="work">{c.waitingDays(days)}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+function Item({ r, today }: { r: HistoryRow; today: string }) {
   const href = r.assignmentId ? (r.retracted ? null : `/done/${r.assignmentId}`) : r.activityId ? `/activities/${r.activityId}` : null;
   const day = todayVn(new Date(r.submittedAt));
   const parts: (string | null)[] = [
@@ -35,6 +49,7 @@ function Item({ r }: { r: HistoryRow }) {
         className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${r.seen ? "bg-[#e3ece8] text-[#1d4136]" : "bg-[#f1efe9] text-ink"}`}
       >
         {r.seen ? c.statusSeen : c.statusWaiting}
+        {r.seen ? null : <Waiting days={daysBetween(day, today)} />}
       </span>
       {href ? (
         <Link href={href} className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-medium text-accent no-underline hover:border-accent">
@@ -46,7 +61,7 @@ function Item({ r }: { r: HistoryRow }) {
 }
 
 /** "Đã làm": everything the child sent, with a filter (the numbers are counts of the child's own sent work, never of right answers). */
-export function HistoryList({ rows, total, waiting, olderHref }: { rows: HistoryRow[]; total: number; waiting: number; olderHref: string | null }) {
+export function HistoryList({ rows, total, waiting, olderHref, today = todayVn() }: { rows: HistoryRow[]; total: number; waiting: number; olderHref: string | null; /** The VN day, from the server page (no midnight hydration gap). */ today?: string }) {
   const [filter, setFilter] = useState<HistoryFilter>("all");
   const counts = historyCounts(total, waiting);
   const shown = filterHistory(rows, filter);
@@ -78,7 +93,7 @@ export function HistoryList({ rows, total, waiting, olderHref }: { rows: History
       ) : (
         <ul className="flex flex-col gap-2" data-testid="history-list">
           {shown.map((r) => (
-            <Item key={r.ref} r={r} />
+            <Item key={r.ref} r={r} today={today} />
           ))}
         </ul>
       )}

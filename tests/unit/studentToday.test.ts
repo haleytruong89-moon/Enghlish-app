@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseToday } from "@/lib/student/shape";
-import { pickContinue, sortTasks, summarize, taskHref } from "@/lib/student/today";
+import { groupToday, isEarlier, pickContinue, sortTasks, summarize, summarizeToday, taskHref } from "@/lib/student/today";
 import type { Task } from "@/lib/student/types";
 
 const task = (o: Partial<Task>): Task => ({
@@ -38,18 +38,18 @@ describe("Làm tiếp / Việc tiếp theo", () => {
   it("a draft makes it 'Làm tiếp' even when a revision exists (the revision stays first in the list)", () => {
     const studio = task({ kind: "app", activityId: "u5", hasDraft: true, draftAt: "2026-11-14T10:00:00Z", filled: 12, total: 30 });
     const rev = task({ kind: "revision", activityId: "rev" });
-    expect(pickContinue([rev, studio])).toEqual({ task: studio, resume: true });
+    expect(pickContinue([rev, studio], "2026-11-01")).toEqual({ task: studio, resume: true });
   });
   it("no draft: the first openable task; a step with the tutor is never picked", () => {
     const speak = task({ activityId: "s", doable: false, offLabel: "with_tutor", dueOn: "2026-11-01" });
     const read = task({ activityId: "r", dueOn: "2026-11-09" });
-    expect(pickContinue([speak, read])).toEqual({ task: read, resume: false });
-    expect(pickContinue([speak])).toBeNull();
-    expect(pickContinue([])).toBeNull();
+    expect(pickContinue([speak, read], "2026-11-01")).toEqual({ task: read, resume: false });
+    expect(pickContinue([speak], "2026-11-01")).toBeNull();
+    expect(pickContinue([], "2026-11-01")).toBeNull();
   });
   it("link / PDF work can be the next task (it opens in its own card)", () => {
     const l = task({ kind: "link", activityId: null, assignmentId: "x" });
-    expect(pickContinue([l])).toEqual({ task: l, resume: false });
+    expect(pickContinue([l], "2026-11-01")).toEqual({ task: l, resume: false });
     expect(taskHref(l)).toBe("#task-x");
   });
   it("hrefs: app steps open /activities/[id]; off-app steps open nothing", () => {
@@ -73,5 +73,39 @@ describe("parseToday", () => {
     const [t] = parseToday({ items: [{ kind: "app", activity_id: "a", title: "U5", due_on: "2026-11-20", opens_on: "2026-11-10", time_min: 25, doable: true, has_draft: true, draft_at: "x", items_filled: 12, items_total: 30, score: 9 }] });
     expect(t).toMatchObject({ kind: "app", activityId: "a", filled: 12, total: 30, hasDraft: true });
     expect(t).not.toHaveProperty("score");
+  });
+});
+
+describe("02/12 · audit CQ1/CQ3: work from earlier days leaves the top of Hôm nay", () => {
+  const TODAY = "2026-12-01";
+  const old = task({ activityId: "old", title: "Tuần 1", dueOn: "2026-11-19", timeMin: 45 });
+  const now1 = task({ activityId: "now", title: "Unit 15", dueOn: "2026-12-01", timeMin: 10 });
+  const later = task({ activityId: "later", title: "Review 7", dueOn: "2026-12-05", timeMin: 40 });
+  const rev = task({ kind: "revision", activityId: "rev", dueOn: "2026-11-10" });
+  it("past due (not a revision) goes to 'earlier', most recent due first; due today stays in the work of now", () => {
+    const older = task({ activityId: "older", dueOn: "2026-11-01" });
+    const g = groupToday([older, old, now1, later, rev], TODAY);
+    expect(g.main.map((t) => t.activityId)).toEqual(["rev", "now", "later"]);
+    expect(g.earlier.map((t) => t.activityId)).toEqual(["old", "older"]);
+    expect(isEarlier(now1, TODAY)).toBe(false);
+  });
+  it("Việc tiếp theo is the work of now, even when old work has an earlier due date or a draft", () => {
+    expect(pickContinue([old, now1, later], TODAY)).toEqual({ task: now1, resume: false });
+    const oldDraft = { ...old, hasDraft: true, draftAt: "2026-11-18T00:00:00Z" };
+    expect(pickContinue([oldDraft, now1], TODAY)).toEqual({ task: now1, resume: false });
+    expect(pickContinue([oldDraft], TODAY)).toEqual({ task: oldDraft, resume: true });
+  });
+  it("the lead counts the work of now (count + minutes) and says apart how many are earlier; summarize stays the whole count", () => {
+    expect(summarizeToday([old, now1, later], TODAY)).toEqual({ count: 2, minutes: 50, earlier: 1 });
+    expect(summarize([old, now1, later]).count).toBe(3);
+  });
+  it("a piece given today with a due date already past is work of now (later of due and opening day)", () => {
+    const logged = task({ activityId: "lg", dueOn: "2026-11-28", opensOn: "2026-12-01" });
+    expect(isEarlier(logged, TODAY)).toBe(false);
+    expect(isEarlier({ ...logged, opensOn: "2026-11-20" }, TODAY)).toBe(true);
+  });
+  it("a draft touched yesterday keeps Làm tiếp after its due date passed at midnight", () => {
+    const d = task({ activityId: "d", dueOn: "2026-11-30", opensOn: "2026-11-25", hasDraft: true, draftAt: "2026-11-30T16:50:00Z" });
+    expect(pickContinue([d, task({ activityId: "x", dueOn: null })], TODAY)).toEqual({ task: d, resume: true });
   });
 });
