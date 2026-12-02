@@ -91,3 +91,12 @@ describe("GradeButton (hướng B): the number of submissions waiting", () => {
     release({ ok: true, json: async () => ({ count: "1", work: "1" }) });
   });
 });
+
+describe("GradeButton calm (Đợt 2, a parent): never red, the number stays", () => {
+  it("shows the count but data-waiting is no", async () => {
+    vi.stubGlobal("fetch", reply("3"));
+    render(<GradeButton learnerId="A" href="/learners/A/finish" label="Bài chờ thầy/cô chấm" calm />);
+    expect((await screen.findByTestId("grade-badge")).textContent).toBe("3");
+    expect(screen.getByTestId("quick-grade").getAttribute("data-waiting")).toBe("no");
+  });
+});

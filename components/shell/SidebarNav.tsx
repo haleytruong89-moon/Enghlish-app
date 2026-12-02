@@ -39,7 +39,7 @@ export function SidebarNav({ nav, learnerId }: { nav: NavModel; learnerId: strin
         <div role="group" aria-label={shellCopy.quick.label} data-testid="nav-quick" className="flex gap-2 overflow-x-auto px-3 pt-3 md:flex-col md:overflow-visible md:pb-1">
           {nav.quick.map((q) =>
             q.key === "grade" ? (
-              <GradeButton key={q.key} learnerId={learnerId} href={q.href} label={q.label} onClick={close} />
+              <GradeButton key={q.key} learnerId={learnerId} href={q.href} label={q.label} onClick={close} calm={q.calm} />
             ) : (
               <Link key={q.key} href={q.href} onClick={close} data-testid={`quick-${q.key}`} data-tone={q.key === "assign" ? "main" : "often"}
                 className={q.key === "assign" ? QUICK_MAIN : QUICK_OFTEN}>

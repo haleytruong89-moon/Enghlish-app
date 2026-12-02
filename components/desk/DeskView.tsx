@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AiSoftCapBox } from "@/components/settings/AiSoftCapBox";
 import { RecentLevelChanges } from "@/components/levels/RecentLevelChanges";
-import { deskCopy, home, learnerWithTrack } from "@/lib/copy/vi";
+import { deskCopy, familyCopy, learnerWithTrack } from "@/lib/copy/vi";
 import { deskAlerts } from "@/lib/desk/alerts";
 import type { DeskData } from "@/lib/desk/load";
 import type { LearnerSummary } from "@/lib/home/visible";
@@ -43,7 +43,11 @@ export function DeskView({ shell, learner, data, todayIso }: { shell: ShellData;
         <div>
           <h1 className="text-2xl font-bold" data-testid="desk-title">{deskCopy.title(learner.alias)}</h1>
           <p className="mt-1 text-sm text-muted">{deskCopy.subtitle(learnerWithTrack(learner.alias, learner.trackId), formatDay(todayIso))}</p>
-          {parent ? <p className="mt-1 text-sm text-muted">{home.parentSummary(shell.learners.length)}</p> : null}
+          {parent ? (
+            <p className="mt-1 text-sm">
+              <Link href="/" data-testid="desk-back-family" className="font-medium text-accent underline">{familyCopy.back}</Link>
+            </p>
+          ) : null}
         </div>
       </div>
       {data.actions === undefined || (data.actions !== null && data.actions.length === 0 && !data.handledThisWeek) ? null : (
@@ -56,8 +60,11 @@ export function DeskView({ shell, learner, data, todayIso }: { shell: ShellData;
         </details>
       ) : null}
       <DeskInbox learnerId={id} pending={data.pending} need={data.assigned ? data.assigned.need : null} needAttempts={data.needAttempts ?? null} />
-      {/* 27/11: after the waiting work (the daily first look), before the rest; gone when all six are done. */}
-      {startCardVisible(start) ? <StartChecklist learnerId={id} alias={learner.alias} items={start} canAct={!parent} /> : null}
+      {/* Đợt 2 (PQ1): the parent's own boxes come first for a parent (level changes to see, the AI spend they set). */}
+      {parent && data.recent ? <RecentLevelChanges items={data.recent} /> : null}
+      {parent && data.aiSettings ? <AiSoftCapBox settings={data.aiSettings} /> : null}
+      {/* 27/11: after the waiting work (the daily first look), before the rest; gone when all six are done. A tutor's setup list: not shown to a parent (PQ1). */}
+      {!parent && startCardVisible(start) ? <StartChecklist learnerId={id} alias={learner.alias} items={start} canAct /> : null}
       <DeskAlerts learnerId={id} items={alerts} />
       {data.goal ? (
         <GoalBox
@@ -85,8 +92,6 @@ export function DeskView({ shell, learner, data, todayIso }: { shell: ShellData;
         <SessionsBox learnerId={id} today={data.today} todayIso={todayIso} sessions={data.sessions} assigned={data.assigned ?? null} studioOverdue={data.studioOverdue ?? null} />
       </div>
       {data.handled && data.handled.length > 0 ? <HandledList items={data.handled} ready={data.decisionsReady ?? false} /> : null}
-      {parent && data.recent ? <RecentLevelChanges items={data.recent} /> : null}
-      {parent && data.aiSettings ? <AiSoftCapBox settings={data.aiSettings} /> : null}
     </div>
   );
 }

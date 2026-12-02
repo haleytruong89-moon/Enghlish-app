@@ -12,7 +12,8 @@ export type NavStatus = "live" | "soon";
 export type NavRole = "tutor" | "parent";
 export type NavFlags = { revisionsReady: boolean };
 export type NavLink = { key: string; label: string; href: string };
-export type NavQuick = { key: QuickKey; label: string; href: string };
+/** `calm`: a parent follows the waiting work, it is not their job: plain button, label "Bài chờ thầy/cô chấm" (Đợt 2, PQ1). */
+export type NavQuick = { key: QuickKey; label: string; href: string; calm?: boolean };
 export type NavSection = { key: SectionKey; label: string; status: NavStatus; lane: string | null; href: string | null; children: NavLink[] };
 export type NavModel = { quick: NavQuick[]; sections: NavSection[]; parent: NavLink[] };
 
@@ -54,20 +55,29 @@ export function buildNav(role: NavRole, learnerId: string | null, flags: NavFlag
     const live = s.status === "live" && learnerId !== null;
     return {
       key: s.key,
-      label: shellCopy.sections[s.key],
+      // Đợt 2 (audit 01/12, PL1): a parent with no child picked is on "Cả nhà" (both children), not on one child's Hôm nay.
+      label: s.key === "desk" && role === "parent" && learnerId === null ? shellCopy.family : shellCopy.sections[s.key],
       status: s.status,
       lane: s.lane,
       href: s.key === "desk" ? (learnerId ? s.root(learnerId) : "/") : live && learnerId ? s.root(learnerId) : null,
       children: live && learnerId ? s.children(learnerId, flags) : [],
     };
   });
-  const quick: NavQuick[] = learnerId ? QUICK.map((q) => ({ key: q.key, label: shellCopy.quick[q.key], href: q.href(learnerId) })) : [];
+  const quick: NavQuick[] = learnerId
+    ? QUICK.map((q) =>
+        q.key === "grade" && role === "parent"
+          ? { key: q.key, label: shellCopy.quick.gradeParent, href: q.href(learnerId), calm: true }
+          : { key: q.key, label: shellCopy.quick[q.key], href: q.href(learnerId) },
+      )
+    : [];
   const parent: NavLink[] =
     role === "parent"
       ? [
+          ...(learnerId ? [{ key: "family", label: shellCopy.family, href: "/" }] : []),
           { key: "aiSettings", label: aiSettingsCopy.navLink, href: `/settings/ai${learnerId ? learnerQuery(learnerId) : ""}` },
           ...(learnerId ? [{ key: "delete", label: purgePage.link, href: `${L(learnerId)}/delete` }] : []),
         ]
       : [];
-  return { quick, sections, parent };
+  // Đợt 2: on "Cả nhà" (a parent, no child picked) the child sections would be dead links: only "Cả nhà" stays (a child is one click away).
+  return { quick, sections: role === "parent" && learnerId === null ? sections.filter((x) => x.key === "desk") : sections, parent };
 }

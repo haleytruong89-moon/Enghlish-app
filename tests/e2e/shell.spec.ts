@@ -115,7 +115,7 @@ test.describe("workdesk shell", () => {
       await expect(page.getByTestId("student-nav")).toBeVisible();
       for (const id of ["staff-shell", "staff-sidebar", "learner-switcher", "feedback-link", "nav-desk"]) await expect(page.getByTestId(id), id).toHaveCount(0);
       const own = key === "studentAn" ? AN : NG;
-      for (const h of allHrefs("parent", own).filter((x) => !x.startsWith("/?"))) expect(await status(page, h), h).toBe(404);
+      for (const h of allHrefs("parent", own).filter((x) => !x.startsWith("/?") && x !== "/")) expect(await status(page, h), h).toBe(404);
     });
   }
 

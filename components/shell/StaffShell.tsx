@@ -16,9 +16,9 @@ export function StaffShell({ shell, children }: { shell: ShellData; children: Re
     <div data-testid="staff-shell" className="min-h-dvh">
       <header data-testid="staff-topbar" className="print:hidden flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-white px-4 py-3 md:px-6">
         <span className="font-semibold text-accent">{app.name}</span>
-        {shell.current?.isTest ? <span className="rounded-full border border-accent/40 px-2 py-0.5 text-xs font-medium text-accent">{app.testBadge}</span> : null}
-        {options.length > 1 ? (
-          <LearnerSwitcher options={options} currentId={learnerId} />
+        {(shell.current ? shell.current.isTest : shell.learners.some((l) => l.isTest)) ? <span className="rounded-full border border-accent/40 px-2 py-0.5 text-xs font-medium text-accent">{app.testBadge}</span> : null}
+        {options.length > 1 || (shell.role === "parent" && options.length > 0) ? (
+          <LearnerSwitcher options={options} currentId={learnerId} family={shell.role === "parent"} />
         ) : shell.current ? (
           <span data-testid="shell-learner" className="text-sm font-semibold">{learnerWithTrack(shell.current.alias, shell.current.trackId)}</span>
         ) : null}

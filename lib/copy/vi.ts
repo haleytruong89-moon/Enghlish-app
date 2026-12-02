@@ -2188,7 +2188,7 @@ export const assignedBoardCopy = {
   tab: { need: "Cần chấm", doing: "Con đang làm", done: "Đã xong", removed: "Đã gỡ", drafts: "Bản nháp" } as Record<"need" | "doing" | "done" | "removed" | "drafts", string>,
   tabCount: (label: string, n: number) => `${label} · ${n}`,
   hint: {
-    need: `Con đã nộp, đang chờ ${tutorHonorific}: chấm câu tự luận, ghi kết quả hoặc góp ý. Nút “Chấm bài” ở cột trái mở bài cũ nhất.`,
+    need: `Con đã nộp, đang chờ ${tutorHonorific}: chấm câu tự luận, ghi kết quả hoặc góp ý. Nút “Chấm bài” ở cột trái (bố mẹ thấy là “Bài chờ ${tutorHonorific} chấm”) mở bài cũ nhất.`,
     doing: "Con chưa nộp. Bài quá hạn lâu nhất nằm trên cùng; gỡ bài giao nhầm hoặc giao thử ở đây.",
     done: "Đã có kết quả và đã góp ý (hoặc không cần góp ý). Không còn việc gì.",
     removed: "Bài đã gỡ hoặc đã thu hồi. Con không thấy các bài này.",
@@ -2816,11 +2816,13 @@ export const shellCopy = {
     profile: "Hồ sơ học sinh",
   },
   /** Hướng B (26/11): the three things done every day, above the sections. */
-  quick: { label: "Việc chính", grade: "Chấm bài", assign: "Giao bài", note: "Ghi buổi học" },
+  quick: { label: "Việc chính", grade: "Chấm bài", gradeParent: `Bài chờ ${tutorHonorific} chấm`, assign: "Giao bài", note: "Ghi buổi học" },
   planTabs: { label: "Kế hoạch", curricula: "Giáo trình", roadmap: "Lộ trình" },
   soon: "Sắp có",
   gradeBadge: (n: string) => `${n} bài con đã nộp đang chờ chấm`,
   parentGroup: "Phụ huynh",
+  /** Đợt 2 (audit 01/12, PL1): the parent's home with both children. */
+  family: "Cả nhà",
   inquiriesChild: "Bài chủ đề trong app",
   inboxAll: "Tất cả việc chờ",
   aiDraftNote: "Mọi thứ AI soạn là nháp: chưa duyệt thì con chưa thấy.",
@@ -4085,7 +4087,7 @@ export const tourCopy = {
   skip: "Bỏ qua hướng dẫn",
   steps: {
     welcome: { title: "Chào thầy/cô!", body: (alias: string) => `Một phút để xem app giúp gì khi dạy ${alias}: chấm bài, giao bài, ghi buổi học và theo dõi tiến bộ. Bấm “Tiếp ›”.` },
-    grade: { title: "Chấm bài", body: "Nút này đỏ lên và có số khi con nộp bài đang chờ chấm. Bấm là mở bài cũ nhất; chấm xong có “Bài sau ›”. Con chỉ nhận góp ý khi thầy/cô gửi." },
+    grade: { title: "Chấm bài", body: "Nút này có số khi con nộp bài đang chờ chấm (với thầy/cô, nút đỏ lên; với bố mẹ, nút tên “Bài chờ thầy/cô chấm” và không đỏ). Bấm là mở bài cũ nhất; chấm xong có “Bài sau ›”. Con chỉ nhận góp ý khi có người gửi." },
     assign: { title: "Giao bài", body: "Bốn cách giao. Nên dùng “Tạo bài từ đề”: tải đề PDF/Word kèm đáp án, AI soạn nháp, thầy/cô duyệt rồi giao. Con chưa thấy bài khi chưa duyệt. Trang đó có nút “? Cách dùng AI”." },
     note: { title: "Ghi buổi học", body: "Sau mỗi buổi, khoảng 1 phút: ngày, Unit đã dạy, lời nhắn cho con. Phần còn lại không bắt buộc. Buổi nghỉ, học bù cũng ghi ở đây." },
     desk: { title: "Hôm nay", body: "Việc nên làm hôm nay: phần con làm sai nhiều cần chữa cùng con, bài quá hạn, mục cần hỏi lại. Mỗi thẻ có nút mở thẳng chỗ cần làm." },
@@ -4184,3 +4186,61 @@ export const aiGuideCopy = {
   },
 } as const;
 
+
+// Đợt 2 (audit 01/12, PL1 + PQ1 + PQ2): the parent's home "Cả nhà" — both children side by side, never ranked or compared. Adults only.
+const ago = (d: number) => (d === 0 ? "hôm nay" : d === 1 ? "hôm qua" : `${d} ngày trước`);
+export const familyCopy = {
+  title: "Cả nhà",
+  intro: "Mỗi con một thẻ: tuần này, 7 ngày qua, kết quả và việc đang chờ ai. Hai thẻ để xem riêng từng con, không để so sánh.",
+  week: {
+    title: "Tuần này",
+    count: (n: number, goal: number | null) => (goal === null ? `${n} bài đã nộp` : `${n} / ${goal} bài đã nộp`),
+    verdict: { met: "Đạt mục tiêu tuần", on_track: "Đúng nhịp của tuần", behind: "Chậm hơn nhịp của tuần", no_goal: "Chưa có mục tiêu tuần" },
+    unknown: "Chưa đọc được mục tiêu tuần.",
+  },
+  activity: {
+    title: "7 ngày qua",
+    weekday: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as readonly string[],
+    dotLabel: (day: string, n: number) => (n === 0 ? `${day}: không nộp bài` : `${day}: ${n} lần nộp bài`),
+    last: (d: number) => `Con tự nộp gần nhất: ${ago(d)}`,
+    never: "Con chưa tự nộp bài nào.",
+    lastUnknown: "Chưa đọc được lần nộp gần nhất.",
+    unknown: "Chưa đọc được hoạt động.",
+    note: "Mỗi ô là số lần con tự nộp bài trong ngày (trên app, ảnh bài giấy, bài link); người lớn nộp thay không tính.",
+  },
+  result: {
+    title: "Kết quả · 4 tuần",
+    firstTry: (p: number) => `Đúng lần đầu ${p}%`,
+    diff: (d: number) => (d === 0 ? "bằng 4 tuần trước" : `${d > 0 ? "tăng" : "giảm"} ${Math.abs(d)} điểm % so với 4 tuần trước`),
+    sent: (n: number) => `${n} bài trên app`,
+    noData: "Chưa đủ bài làm trên app để tính.",
+    weakest: (label: string, p: number) => `Cần luyện thêm: ${label} (${p}%)`,
+    unit: (code: string, done: number, total: number) => `Đang học ${code} · ${done} / ${total} Unit đã học`,
+    unitNoCurrent: (done: number, total: number) => `${done} / ${total} Unit đã học`,
+    unknown: "Chưa đọc được kết quả.",
+  },
+  waiting: {
+    title: "Đang chờ",
+    child: "Chờ con",
+    childLine: (doing: number, overdue: number | null) =>
+      doing === 0 ? "Không có bài nào đang làm." : `${doing} bài chưa nộp${overdue ? ` · ${overdue} bài đã qua hạn` : ""}`,
+    tutor: `Chờ ${tutorHonorific}`,
+    tutorNeed: (n: number, oldest: number | null) => (n === 0 ? "Không có bài chờ chấm." : `${n} bài chờ chấm${oldest !== null && oldest > 0 ? ` · lâu nhất ${oldest} ngày` : ""}`),
+    sessions: (n: number, last: string | null) => `${n} buổi học được ghi trong 14 ngày${last ? ` · gần nhất ${last}` : ""}`,
+    unknown: "Chưa đọc được.",
+  },
+  open: (alias: string) => `Mở trang của ${alias} →`,
+  back: "← Cả nhà",
+  progress: "Xem Tiến bộ →",
+  work: "Xem Bài tập →",
+  /** PQ2: the words of Tiến bộ explained for a parent. */
+  glossary: {
+    title: "Các chữ trên trang này nghĩa là gì?",
+    items: [
+      ["Đúng lần đầu", "Tỉ lệ câu con làm đúng ở lần làm đầu của mỗi bài trên app. Làm lại là để luyện, không tính."],
+      ["Mục kiến thức", "Một điều cụ thể con cần nắm, ví dụ “thì hiện tại hoàn thành” hay “đọc tìm ý chính”. Mỗi câu hỏi gắn với một mục."],
+      ["Chờ chấm", `Bài con đã nộp mà chưa ai chấm hoặc góp ý (thường là ${tutorHonorific}; bố mẹ cũng góp ý được). Con thấy góp ý ngay khi được gửi.`],
+      ["Đang học / Unit", "Unit trong giáo trình con đang học. Số Unit đã học là số Unit được đánh dấu đã học xong."],
+    ] as readonly (readonly [string, string])[],
+  },
+} as const;
