@@ -16,8 +16,8 @@ export type DayDot = { day: string; sends: number };
 export type FamilyCard = {
   /** This week (Monday, VN): pieces counted for the weekly goal and the goal; null = unreadable. */
   week: { count: number; goal: number | null; verdict: Verdict } | null;
-  /** The child's last own send (any kind) and how many days ago; null = never or unreadable (see `activity`). */
-  lastSend: { day: string; daysAgo: number } | null;
+  /** The child's last own send (any kind) and how many days ago; "never" = no send yet; null = unreadable (never shown as "never"). */
+  lastSend: { day: string; daysAgo: number } | "never" | null;
   /** The last 7 VN days, oldest first; null = unreadable. */
   activity: DayDot[] | null;
   /** First-try right on app work, last 28 days vs the 28 before (Tiến bộ › Tổng quan); null = unreadable. */
@@ -35,35 +35,42 @@ export type FamilyCard = {
 export type FamilyFacts = {
   today: string;
   week: WeekView | null;
-  /** ISO timestamps of the child's own sends (app work + paper / link), any order; null = unreadable. */
+  /** ISO timestamps of the child's own sends of the last ACTIVITY_DAYS days (app work + paper / link), any order; null = unreadable. */
   sends: string[] | null;
+  /** The child's last own send ever: an ISO time, "never", or null = unreadable. */
+  last: string | "never" | null;
   overview: Overview | null;
   /** Bài tập tab counts; null = unreadable. */
   assigned: { need: number; doing: number; done: number } | null;
-  studioOverdue: number | null;
+  /** Work past its due date with nothing sent: app tests AND link / PDF work (the same "Con đang làm" tab); null = unreadable. */
+  overdue: number | null;
   sessions: SessionDay[] | null;
 };
 
 export function buildFamilyCard(f: FamilyFacts): FamilyCard {
   const days = Array.from({ length: ACTIVITY_DAYS }, (_, k) => addDays(f.today, k - (ACTIVITY_DAYS - 1)));
   const sendDays = f.sends ? f.sends.map((s) => todayVn(new Date(s))) : null;
-  const last = sendDays && sendDays.length > 0 ? sendDays.reduce((a, b) => (a > b ? a : b)) : null;
+  const recentLast = sendDays && sendDays.length > 0 ? sendDays.reduce((a, b) => (a > b ? a : b)) : null;
+  // The newest of the 7 days wins; else the last ever. Clamp at 0: the database clock may run a little ahead of the server's.
+  const lastDay = recentLast ?? (f.last && f.last !== "never" ? todayVn(new Date(f.last)) : null);
+  const lastSend: FamilyCard["lastSend"] = lastDay ? { day: lastDay, daysAgo: Math.max(0, daysBetween(lastDay, f.today)) } : f.last === "never" && f.sends !== null ? "never" : null;
   const o = f.overview;
   const weak = o?.weakest[0];
-  const sessionDays = f.sessions ? f.sessions.filter((d) => d.sessions > 0) : null;
+  // Counted like Buổi học (DOMAIN §5.6, U18): a day with a regular and a makeup note is 2 sessions; a parent-only day is 0; future days out.
+  const sessionDays = f.sessions ? f.sessions.filter((d) => d.sessions > 0 && d.date <= f.today) : null;
   const from = addDays(f.today, -(SESSION_WINDOW - 1));
   return {
     week: f.week ? { count: f.week.count, goal: f.week.goal, verdict: weekVerdict(f.week.count, f.week.goal, daysBetween(f.week.week, f.week.today) + 1) } : null,
-    lastSend: last ? { day: last, daysAgo: daysBetween(last, f.today) } : null,
+    lastSend,
     activity: sendDays ? days.map((day) => ({ day, sends: sendDays.filter((d) => d === day).length })) : null,
     result: o ? { now: o.firstTry.now, before: o.firstTry.before, diff: o.firstTry.diff, sent: o.sent.now } : null,
     weakest: weak ? { key: weak.key, pct: Math.round((ratio(weak.tally) ?? 0) * 100) } : null,
     unit: o?.main ? { code: o.main.currentCode, done: o.main.done, total: o.main.total } : null,
-    child: f.assigned ? { doing: f.assigned.doing, overdue: f.studioOverdue } : null,
+    child: f.assigned ? { doing: f.assigned.doing, overdue: f.overdue } : null,
     tutor: {
       need: f.assigned ? f.assigned.need : null,
       oldestDays: o ? o.waiting.oldestDays : null,
-      sessions: sessionDays ? sessionDays.filter((d) => d.date >= from && d.date <= f.today).length : null,
+      sessions: sessionDays ? sessionDays.filter((d) => d.date >= from).reduce((n, d) => n + d.sessions, 0) : null,
       lastSession: sessionDays && sessionDays.length > 0 ? sessionDays.map((d) => d.date).reduce((a, b) => (a > b ? a : b)) : null,
     },
   };

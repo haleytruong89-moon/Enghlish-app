@@ -60,17 +60,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (!shell) redirect("/login"); // unreachable: students returned above
   if (shell.role === "parent" && hint === null && shell.learners.length > 0) {
     // Đợt 2 (audit 01/12, PL1 + D1): a parent opens the app on "Cả nhà" — every child side by side; "/?learner=…" is one child's Hôm nay.
+    const today = todayVn(); // one day for the heading and every card
     const entries = await Promise.all(
       shell.learners.map(async (learner) => {
-        await requireLearnerPage(learner.id, "tutorwork:read");
-        await requireLearnerPage(learner.id, "goals:read"); // the week reads eng_week_facts with the admin client
-        const [card, tags] = await Promise.all([loadFamilyCard(shell, learner), loadTags(learner.trackId).catch(() => [])]);
+        // Both gates before any admin-client read of this child (the week reads eng_week_facts with the admin client).
+        await Promise.all([requireLearnerPage(learner.id, "tutorwork:read"), requireLearnerPage(learner.id, "goals:read")]);
+        const [card, tags] = await Promise.all([loadFamilyCard(learner, today), loadTags(learner.trackId).catch(() => [])]);
         return { learner, card, tagLabels: Object.fromEntries(tags.map((t) => [t.key, t.label])) };
       }),
     );
     return (
       <StaffShell shell={{ ...shell, current: null }}>
-        <FamilyView entries={entries} todayIso={todayVn()} />
+        <FamilyView entries={entries} todayIso={today} />
       </StaffShell>
     );
   }

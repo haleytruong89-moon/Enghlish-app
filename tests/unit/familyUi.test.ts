@@ -55,7 +55,15 @@ describe("Cả nhà (Đợt 2, PL1)", () => {
     expect(card).toContain(c.activity.unknown);
     expect(card).toContain(c.result.unknown);
     expect(card).toContain(c.waiting.unknown);
+    expect(card).not.toContain(c.activity.never);
     expect(card).not.toContain(c.week.count(0, null));
+  });
+  it("'never' and 'unreadable' last send say different things", () => {
+    const never = render([{ learner: an, card: { ...full, activity: full.activity, lastSend: "never" }, tagLabels: {} }]);
+    expect(never).toContain(c.activity.never);
+    const unk = render([{ learner: an, card: { ...full, lastSend: null }, tagLabels: {} }]);
+    expect(unk).toContain(c.activity.lastUnknown);
+    expect(unk).not.toContain(c.activity.never);
   });
   it("no ranking, no comparing the two children", () => {
     for (const w of ["xếp hạng", "so với An", "so với Nguyên", "hơn em", "hạng"]) expect(h.toLowerCase()).not.toContain(w);

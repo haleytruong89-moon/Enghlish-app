@@ -64,7 +64,9 @@ describe("staff sidebar model (hướng B, 26/11)", () => {
   });
   it("Đợt 2: a parent with no child picked is on 'Cả nhà'; the grade button is calm for a parent", () => {
     const none = buildNav("parent", null, F);
+    expect(none.sections.map((x) => x.key)).toEqual(["desk"]); // no dead child sections on Cả nhà
     expect(none.sections.find((x) => x.key === "desk")).toMatchObject({ label: shellCopy.family, href: "/" });
+    expect(buildNav("tutor", null, F).sections).toHaveLength(SECTION_KEYS.length);
     expect(none.parent.map((x) => x.key)).toEqual(["aiSettings"]);
     expect(buildNav("tutor", null, F).sections.find((x) => x.key === "desk")?.label).toBe(shellCopy.sections.desk);
     expect(buildNav("parent", NG, F).quick.find((q) => q.key === "grade")).toMatchObject({ label: shellCopy.quick.gradeParent, calm: true });

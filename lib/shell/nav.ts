@@ -78,5 +78,6 @@ export function buildNav(role: NavRole, learnerId: string | null, flags: NavFlag
           ...(learnerId ? [{ key: "delete", label: purgePage.link, href: `${L(learnerId)}/delete` }] : []),
         ]
       : [];
-  return { quick, sections, parent };
+  // Đợt 2: on "Cả nhà" (a parent, no child picked) the child sections would be dead links: only "Cả nhà" stays (a child is one click away).
+  return { quick, sections: role === "parent" && learnerId === null ? sections.filter((x) => x.key === "desk") : sections, parent };
 }

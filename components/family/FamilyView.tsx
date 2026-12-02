@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { fallbackLabels, familyCopy as c, home, learnerWithTrack } from "@/lib/copy/vi";
 import type { FamilyCard as Card } from "@/lib/family/card";
-import type { LearnerSummary } from "@/lib/home/visible";
+import { safeColor, type LearnerSummary } from "@/lib/home/visible";
 import { formatDay } from "@/lib/review/format";
 import { deskHref } from "@/lib/shell/paths";
 import { ddmm } from "@/lib/student/week";
@@ -38,7 +38,7 @@ function FamilyCardView({ entry: { learner, card, tagLabels } }: { entry: Family
   return (
     <section data-testid={`family-card-${id}`} aria-labelledby={`family-name-${id}`} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={`family-name-${id}`} className="text-xl font-bold" style={learner.color ? { color: learner.color } : undefined}>
+        <h2 id={`family-name-${id}`} className="text-xl font-bold" style={{ color: safeColor(learner.color) }}>
           {learnerWithTrack(learner.alias, learner.trackId)}
         </h2>
         <Link href={deskHref(id)} data-testid={`family-open-${id}`} className="inline-flex min-h-11 items-center font-medium text-accent underline">
@@ -72,7 +72,7 @@ function FamilyCardView({ entry: { learner, card, tagLabels } }: { entry: Family
                 </li>
               ))}
             </ol>
-            <p className="mt-2 text-sm" data-testid="family-last-send">{card.lastSend ? c.activity.last(card.lastSend.daysAgo) : c.activity.never}</p>
+            <p className="mt-2 text-sm" data-testid="family-last-send">{card.lastSend === "never" ? c.activity.never : card.lastSend ? c.activity.last(card.lastSend.daysAgo) : c.activity.lastUnknown}</p>
             <p className="mt-1 text-xs text-muted">{c.activity.note}</p>
           </>
         ) : (

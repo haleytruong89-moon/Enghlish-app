@@ -4,11 +4,10 @@ import { usePathname } from "next/navigation";
 import { shellCopy } from "@/lib/copy/vi";
 import { switchHref } from "@/lib/shell/paths";
 
-/** "Nguyên · Track B / An · Track A" (prototype top bar). Switching keeps the part of the app that is open. */
 const chip = (on: boolean) =>
   `inline-flex min-h-11 items-center rounded-full border px-4 text-sm no-underline ${on ? "border-accent bg-accent font-semibold text-white" : "border-line bg-white text-ink hover:border-accent"}`;
 
-/** `family`: a parent gets a "Cả nhà" chip first (Đợt 2, audit 01/12): both children on one page; current when no child is picked. */
+/** "Nguyên · Track B / An · Track A" (prototype top bar). Switching keeps the part of the app that is open. `family`: a parent gets a "Cả nhà" chip first (Đợt 2, audit 01/12): both children on one page; current when no child is picked. */
 export function LearnerSwitcher({ options, currentId, family = false }: { options: { id: string; label: string }[]; currentId: string | null; family?: boolean }) {
   const pathname = usePathname() ?? "/";
   return (

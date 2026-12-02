@@ -2,17 +2,17 @@ import "server-only";
 import { buildBoard } from "@/lib/assigned/board";
 import { overdueFacts } from "@/lib/assigned/duplicates";
 import type { LearnerSummary } from "@/lib/home/visible";
-import { addDays, todayVn } from "@/lib/inquiries/dates";
+import { addDays } from "@/lib/inquiries/dates";
+import { loadAssignments } from "@/lib/practice/load";
+import { isOverdue } from "@/lib/practice/overdue";
 import { loadResults } from "@/lib/results/load";
 import { buildOverview } from "@/lib/results/overview";
 import { sessionDays } from "@/lib/sessions/count";
 import { loadSessionFacts } from "@/lib/sessions/load";
-import type { ShellData } from "@/lib/shell/shell";
 import { loadStudioAssigned } from "@/lib/studio/assignedLoad";
 import { loadWeekFactsResult } from "@/lib/student/weekLoad";
 import { buildWeekView } from "@/lib/student/weekView";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { loadToday } from "@/lib/tutorwork/load";
 import { ACTIVITY_DAYS, buildFamilyCard, type FamilyCard } from "./card";
 
 async function settle<T>(p: Promise<T | null>): Promise<T | null> {
@@ -40,9 +40,9 @@ export async function loadRecentSends(learnerId: string, today: string): Promise
 }
 
 /**
- * The last own send ever (for "lần nộp gần nhất" when the 7 days are empty). null = never. Same rules and gate as loadRecentSends.
+ * The last own send ever (for "lần nộp gần nhất" when the 7 days are empty); "never" = none yet. Same rules and gate as loadRecentSends.
  */
-export async function loadLastSend(learnerId: string): Promise<string | null> {
+export async function loadLastSend(learnerId: string): Promise<string | "never"> {
   const db = createAdminClient();
   const [a, s] = await Promise.all([
     db.from("attempts").select("submitted_at").eq("learner_id", learnerId).in("provenance", ["in_app", "pasted"]).order("submitted_at", { ascending: false }).limit(1).returns<{ submitted_at: string }[]>(),
@@ -50,30 +50,32 @@ export async function loadLastSend(learnerId: string): Promise<string | null> {
   ]);
   if (a.error || s.error) throw new Error("last send unreadable");
   const all = [a.data?.[0]?.submitted_at, s.data?.[0]?.created_at].filter((x): x is string => typeof x === "string");
-  return all.length === 0 ? null : all.reduce((x, y) => (Date.parse(x) > Date.parse(y) ? x : y));
+  return all.length === 0 ? "never" : all.reduce((x, y) => (Date.parse(x) > Date.parse(y) ? x : y));
 }
 
-/** One card of "Cả nhà". Call ONLY after the page gate of that child (admin-client loaders). Never throws: an unreadable part is null. */
-export async function loadFamilyCard(shell: ShellData, learner: LearnerSummary): Promise<FamilyCard> {
-  const today = todayVn();
-  const [week, studio, board, facts, recent, last] = await Promise.all([
+/**
+ * One card of "Cả nhà". Call ONLY after the page gate of that child (admin-client loaders). Never throws: an unreadable part is null.
+ * Lighter than the desk: the assignments are read directly (not the whole loadToday), the tag labels are read once by the page.
+ */
+export async function loadFamilyCard(learner: LearnerSummary, today: string): Promise<FamilyCard> {
+  const [week, studio, practice, facts, recent, last] = await Promise.all([
     settle(loadWeekFactsResult(learner.id)),
     settle(loadStudioAssigned(learner.id, today)),
-    settle(loadToday(learner.id, learner.trackId, { role: shell.role, memberId: shell.memberId })),
+    settle(loadAssignments(learner.id, { units: false })),
     settle(loadSessionFacts(learner.id)),
     settle(loadRecentSends(learner.id, today)),
-    settle(loadLastSend(learner.id)),
+    settle<string | "never">(loadLastSend(learner.id)),
   ]);
-  const counts = studio && board ? buildBoard(studio, board.assignments ?? board.practice, today).counts : null;
+  const board = studio && practice ? buildBoard(studio, practice, today) : null;
   const results = studio ? await settle(loadResults(learner.id, today, studio)) : null;
-  const sends = recent === null ? null : last !== null && !recent.includes(last) ? [...recent, last] : recent;
   return buildFamilyCard({
     today,
     week: week && week.kind === "ok" ? buildWeekView(week.facts) : null,
-    sends,
-    overview: results ? buildOverview(results.works, results.tags, results.main, today, counts?.need ?? null) : null,
-    assigned: counts,
-    studioOverdue: studio ? overdueFacts(studio).overdue : null,
+    sends: recent,
+    last,
+    overview: results ? buildOverview(results.works, results.tags, results.main, today, board?.counts.need ?? null) : null,
+    assigned: board ? board.counts : null,
+    overdue: board && studio ? overdueFacts(studio).overdue + board.practice.doing.filter((a) => isOverdue(a, today)).length : null,
     sessions: facts ? sessionDays(facts.notes, [], () => null, facts.marks) : null,
   });
 }

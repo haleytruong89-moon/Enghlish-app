@@ -23,7 +23,8 @@ const facts = (over: Partial<FamilyFacts> = {}): FamilyFacts => ({
   sends: ["2026-12-03T02:00:00Z", "2026-12-03T09:00:00Z", "2026-11-29T17:30:00Z"], // 29/11 17:30 UTC = 30/11 00:30 VN
   overview: overview(),
   assigned: { need: 2, doing: 3, done: 10 },
-  studioOverdue: 1,
+  overdue: 1,
+  last: "2026-12-03T09:00:00Z",
   sessions: [day("2026-11-10", 1), day("2026-11-25", 1), day("2026-12-01", 2), day("2026-12-02", 0)],
   ...over,
 });
@@ -36,14 +37,20 @@ describe("buildFamilyCard (Đợt 2, PL1)", () => {
     expect(c.lastSend).toEqual({ day: TODAY, daysAgo: 0 });
   });
   it("an old last send (outside the 7 days) gives the days ago, no dot", () => {
-    const c = buildFamilyCard(facts({ sends: ["2026-11-20T03:00:00Z"] }));
+    const c = buildFamilyCard(facts({ sends: [], last: "2026-11-20T03:00:00Z" }));
     expect(c.activity?.every((d) => d.sends === 0)).toBe(true);
     expect(c.lastSend).toEqual({ day: "2026-11-20", daysAgo: 13 });
   });
-  it("never sent: lastSend null, the strip still shows; unreadable: null (never a 0)", () => {
-    expect(buildFamilyCard(facts({ sends: [] }))).toMatchObject({ lastSend: null });
-    expect(buildFamilyCard(facts({ sends: [] })).activity).toHaveLength(7);
-    expect(buildFamilyCard(facts({ sends: null }))).toMatchObject({ lastSend: null, activity: null });
+  it("never sent: 'never', the strip still shows; unreadable is null, never 'never' (no made-up fact)", () => {
+    expect(buildFamilyCard(facts({ sends: [], last: "never" }))).toMatchObject({ lastSend: "never" });
+    expect(buildFamilyCard(facts({ sends: [], last: "never" })).activity).toHaveLength(7);
+    expect(buildFamilyCard(facts({ sends: [], last: null })).lastSend).toBeNull(); // the "last ever" read failed
+    expect(buildFamilyCard(facts({ sends: null, last: "never" }))).toMatchObject({ lastSend: null, activity: null });
+    // A send inside the 7 days is known even if the "last ever" read failed.
+    expect(buildFamilyCard(facts({ last: null })).lastSend).toEqual({ day: TODAY, daysAgo: 0 });
+  });
+  it("a clock a little ahead never gives a negative 'days ago'", () => {
+    expect(buildFamilyCard(facts({ sends: ["2026-12-04T02:00:00Z"] })).lastSend).toEqual({ day: "2026-12-04", daysAgo: 0 });
   });
   it("results, weakest item and Unit come from Tiến bộ › Tổng quan", () => {
     const c = buildFamilyCard(facts());
@@ -58,8 +65,10 @@ describe("buildFamilyCard (Đợt 2, PL1)", () => {
   it("who the work waits on: the child (doing, overdue) and the tutor (need, oldest, sessions in 14 days)", () => {
     const c = buildFamilyCard(facts());
     expect(c.child).toEqual({ doing: 3, overdue: 1 });
-    // 10/11 is outside 14 days; 02/12 is a parent-only day (0 sessions): not counted, not "last".
-    expect(c.tutor).toEqual({ need: 2, oldestDays: 5, sessions: 2, lastSession: "2026-12-01" });
+    // 10/11 is outside 14 days; 01/12 has a regular + a makeup note = 2 sessions (like Buổi học); 02/12 is parent-only (0): not counted, not "last".
+    expect(c.tutor).toEqual({ need: 2, oldestDays: 5, sessions: 3, lastSession: "2026-12-01" });
+    // A note dated in the future is neither counted nor the "last".
+    expect(buildFamilyCard(facts({ sessions: [day("2026-12-01", 1), day("2026-12-09", 1)] })).tutor).toMatchObject({ sessions: 1, lastSession: "2026-12-01" });
     const unread = buildFamilyCard(facts({ assigned: null, sessions: null, overview: null }));
     expect(unread.child).toBeNull();
     expect(unread.tutor).toEqual({ need: null, oldestDays: null, sessions: null, lastSession: null });
