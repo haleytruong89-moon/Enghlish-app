@@ -1,8 +1,8 @@
 import { apiErrors } from "@/lib/copy/vi";
 import { fromDbError, ReviewDbError, type HandlerResult } from "@/lib/review/handlers";
 
-/** The tags the SQL functions of migration 0035 put in parentheses at the end of their messages. */
-const TAGS = ["tutor_only", "out_of_range", "pending_exists", "bad_ref", "bad_pieces", "bad_action", "already_answered", "client_id_reused"] as const;
+/** The tags the SQL functions of migrations 0035 / 0048 put in parentheses at the end of their messages. */
+const TAGS = ["tutor_only", "adults_only", "out_of_range", "pending_exists", "bad_ref", "bad_pieces", "bad_action", "already_answered", "client_id_reused"] as const;
 export type GoalErrorCode = (typeof TAGS)[number] | "goal_unavailable";
 
 /** "Function is missing" = migration 0035 is not applied yet (PostgREST PGRST202, Postgres 42883). */

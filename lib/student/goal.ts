@@ -1,11 +1,12 @@
 /**
  * W4d · the weekly goal (plan §3.5). Pure. The ledger `weekly_goals` is append-only: the child PROPOSES a number of pieces per week, the child's
  * tutor ACCEPTS it or ADJUSTS it (another number), the child can WITHDRAW a proposal that still waits. A decision taken at time t counts from
- * the Monday after t (S-6) — also the very first one — and the goal of week W is the newest decision whose `appliesFrom` is not after W.
+ * the Monday after t (S-6) — also the very first one. Đợt 3 (D2, 0048): the tutor or a parent can also SET a goal that counts from THIS week's
+ * Monday (and answers a waiting proposal). The goal of week W is the newest decision (by the time it was taken) whose `appliesFrom` is not after W.
  */
 import { addWeeks, type IsoDate } from "./week";
 
-export type GoalKind = "propose" | "accept" | "adjust" | "withdraw";
+export type GoalKind = "propose" | "accept" | "adjust" | "withdraw" | "set";
 export type GoalRow = {
   id: string;
   kind: GoalKind;
@@ -13,9 +14,9 @@ export type GoalRow = {
   pieces: number | null;
   /** The Monday a decision starts to count; null for a proposal / withdrawal. */
   appliesFrom: IsoDate | null;
-  /** The proposal an accept / adjust / withdraw answers. */
+  /** The proposal an accept / adjust / withdraw answers (a "set" may answer the proposal waiting when it was taken). */
   respondsTo: string | null;
-  byRole: "student" | "tutor";
+  byRole: "student" | "tutor" | "parent";
   createdAt: string;
 };
 
@@ -27,7 +28,7 @@ const when = (g: GoalRow): number => {
   const t = Date.parse(g.createdAt);
   return Number.isFinite(t) ? t : 0;
 };
-const isDecision = (g: GoalRow) => g.kind === "accept" || g.kind === "adjust";
+const isDecision = (g: GoalRow) => g.kind === "accept" || g.kind === "adjust" || g.kind === "set";
 
 /** The proposal still waiting for the tutor (nobody answered it). At most one exists; if the data ever has more, the newest wins. */
 export function pendingProposal(goals: readonly GoalRow[]): GoalRow | null {
@@ -54,12 +55,17 @@ export function firstGoalWeek(goals: readonly GoalRow[]): IsoDate | null {
   return d ?? null;
 }
 
-/** An agreed goal that has not started yet (taken this week, starts next Monday) and differs from the running goal. null = nothing to announce. */
+/**
+ * An agreed goal that starts next Monday and differs from this week's: the newest decision counting next week has not started yet.
+ * A goal set for THIS week after an earlier "from next Monday" decision wins next week too (newest first), so nothing is announced then.
+ */
 export function upcomingGoal(goals: readonly GoalRow[], currentWeek: IsoDate): { pieces: number; from: IsoDate; kind: "accept" | "adjust" } | null {
-  let found: { pieces: number; from: IsoDate; kind: "accept" | "adjust" } | null = null;
-  for (const d of decisions(goals)) if ((d.appliesFrom as IsoDate) > currentWeek) found = { pieces: d.pieces as number, from: d.appliesFrom as IsoDate, kind: d.kind as "accept" | "adjust" };
-  if (!found) return null;
-  return found.pieces === goalForWeek(goals, currentWeek) ? null : found;
+  const nextWeek = addWeeks(currentWeek, 1);
+  let source: GoalRow | null = null;
+  for (const d of decisions(goals)) if ((d.appliesFrom as IsoDate) <= nextWeek) source = d;
+  if (!source || (source.appliesFrom as IsoDate) <= currentWeek || (source.kind !== "accept" && source.kind !== "adjust")) return null;
+  if (source.pieces === goalForWeek(goals, currentWeek)) return null;
+  return { pieces: source.pieces as number, from: source.appliesFrom as IsoDate, kind: source.kind };
 }
 
 /**

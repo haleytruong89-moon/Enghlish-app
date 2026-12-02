@@ -107,8 +107,8 @@ describe("child: goal picker", () => {
 });
 
 describe("adult: goal box", () => {
-  const box = { goal: 4, count: 2, streak: 3, upcoming: null, pending: { id: "g1", pieces: 5 }, nextMonday: "2026-11-16" };
-  it("the parent only reads: no buttons, a waiting note", () => {
+  const box = { goal: 4, count: 2, streak: 3, upcoming: null, pending: { id: "g1", pieces: 5 }, nextMonday: "2026-11-16", week: "2026-11-09" };
+  it("the parent cannot answer the proposal (no accept / adjust), a waiting note", () => {
     render(<GoalBox learnerId="L" alias="Nguyên (thử)" canDecide={false} view={box} />);
     expect(screen.queryByTestId("goal-accept")).toBeNull();
     expect(screen.queryByTestId("goal-adjust")).toBeNull();
@@ -136,5 +136,41 @@ describe("adult: goal box", () => {
     fireEvent.click(screen.getByTestId("goal-adjust-save"));
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByTestId("goal-box-problem")).toBeTruthy();
+  });
+});
+
+describe("Đợt 3 (D2): the tutor or a parent sets the goal now", () => {
+  const box = { goal: null, count: 1, streak: 0, upcoming: null, pending: null, nextMonday: "2026-12-07", week: "2026-11-30" };
+  it("no set button without canSet", () => {
+    render(<GoalBox learnerId="L" alias="An (thử)" canDecide={false} view={box} />);
+    expect(screen.queryByTestId("goal-set-open")).toBeNull();
+  });
+  it("a parent sets 3: POST /goals with only the number and a client id; the note names this week's Monday", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 201, json: async () => ({}) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<GoalBox learnerId="L" alias="An (thử)" canDecide={false} canSet view={box} />);
+    fireEvent.click(screen.getByTestId("goal-set-open"));
+    expect(screen.getByTestId("goal-set-form").textContent).toContain("30/11");
+    fireEvent.change(screen.getByTestId("goal-set-input"), { target: { value: "3" } });
+    expect(screen.getByTestId("goal-set-save").textContent).toContain("3");
+    fireEvent.click(screen.getByTestId("goal-set-save"));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const [path, init] = fetchMock.mock.calls[0] as [string, { body: string }];
+    expect(path).toBe("/api/learners/L/goals");
+    const body = JSON.parse(init.body) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(["client_id", "pieces"]);
+    expect(body.pieces).toBe(3);
+    await waitFor(() => expect(screen.getByTestId("goal-box-set-saved")).toBeTruthy());
+  });
+  it("out of range is refused before any request; a waiting proposal is named as answered", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<GoalBox learnerId="L" alias="An (thử)" canDecide={false} canSet view={{ ...box, pending: { id: "g1", pieces: 4 } }} />);
+    fireEvent.click(screen.getByTestId("goal-set-open"));
+    expect(screen.getByTestId("goal-set-answers").textContent).toContain("4");
+    fireEvent.change(screen.getByTestId("goal-set-input"), { target: { value: "20" } });
+    fireEvent.click(screen.getByTestId("goal-set-save"));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("goal-set-problem")).toBeTruthy();
   });
 });

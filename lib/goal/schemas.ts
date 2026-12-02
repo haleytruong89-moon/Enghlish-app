@@ -13,6 +13,9 @@ export const withdrawBodySchema = z.strictObject({ client_id: clientId, goal_id:
 export const decideBodySchema = z
   .strictObject({ client_id: clientId, action: z.enum(["accept", "adjust"]), pieces: pieces.optional() })
   .refine((b) => b.action === "accept" || b.pieces !== undefined, { message: "an adjustment needs a number", path: ["pieces"] });
+/** Đợt 3 (D2): the tutor or a parent sets the goal now; it counts from this week's Monday (set by the database, never sent). */
+export const setBodySchema = z.strictObject({ client_id: clientId, pieces });
+export type SetBody = z.infer<typeof setBodySchema>;
 export type ProposeBody = z.infer<typeof proposeBodySchema>;
 export type WithdrawBody = z.infer<typeof withdrawBodySchema>;
 export type DecideBody = z.infer<typeof decideBodySchema>;
