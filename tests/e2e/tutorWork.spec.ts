@@ -313,6 +313,7 @@ test.describe.serial("S5b-1 tutor work", () => {
 
     await page.context().clearCookies();
     await loginAs(page, "parent");
+    await page.goto(`/?learner=${NG}`); // Đợt 2: "/" is "Cả nhà"; the level changes sit on one child's Hôm nay
     await expect(page.getByTestId("recent-levels")).toContainText(levelCopy.kindLabels.baseline!);
     const denied = await page.request.post(`/api/learners/${NG}/levels`, {
       data: { client_id: randomUUID(), kind: "adjust", levels: { grammar: "C1" }, reason: "thử" },

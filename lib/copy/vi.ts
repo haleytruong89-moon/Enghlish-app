@@ -2816,11 +2816,13 @@ export const shellCopy = {
     profile: "Hồ sơ học sinh",
   },
   /** Hướng B (26/11): the three things done every day, above the sections. */
-  quick: { label: "Việc chính", grade: "Chấm bài", assign: "Giao bài", note: "Ghi buổi học" },
+  quick: { label: "Việc chính", grade: "Chấm bài", gradeParent: `Bài chờ ${tutorHonorific} chấm`, assign: "Giao bài", note: "Ghi buổi học" },
   planTabs: { label: "Kế hoạch", curricula: "Giáo trình", roadmap: "Lộ trình" },
   soon: "Sắp có",
   gradeBadge: (n: string) => `${n} bài con đã nộp đang chờ chấm`,
   parentGroup: "Phụ huynh",
+  /** Đợt 2 (audit 01/12, PL1): the parent's home with both children. */
+  family: "Cả nhà",
   inquiriesChild: "Bài chủ đề trong app",
   inboxAll: "Tất cả việc chờ",
   aiDraftNote: "Mọi thứ AI soạn là nháp: chưa duyệt thì con chưa thấy.",
@@ -4184,3 +4186,60 @@ export const aiGuideCopy = {
   },
 } as const;
 
+
+// Đợt 2 (audit 01/12, PL1 + PQ1 + PQ2): the parent's home "Cả nhà" — both children side by side, never ranked or compared. Adults only.
+const ago = (d: number) => (d === 0 ? "hôm nay" : d === 1 ? "hôm qua" : `${d} ngày trước`);
+export const familyCopy = {
+  title: "Cả nhà",
+  intro: "Mỗi con một thẻ: tuần này, 7 ngày qua, kết quả và việc đang chờ ai. Hai thẻ để xem riêng từng con, không để so sánh.",
+  week: {
+    title: "Tuần này",
+    count: (n: number, goal: number | null) => (goal === null ? `${n} bài đã nộp` : `${n} / ${goal} bài đã nộp`),
+    verdict: { met: "Đạt mục tiêu tuần", on_track: "Đúng nhịp của tuần", behind: "Chậm hơn nhịp của tuần", no_goal: "Chưa có mục tiêu tuần" },
+    unknown: "Chưa đọc được mục tiêu tuần.",
+  },
+  activity: {
+    title: "7 ngày qua",
+    weekday: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as readonly string[],
+    dotLabel: (day: string, n: number) => (n === 0 ? `${day}: không nộp bài` : `${day}: nộp ${n} bài`),
+    last: (d: number) => `Con tự nộp gần nhất: ${ago(d)}`,
+    never: "Con chưa tự nộp bài nào.",
+    unknown: "Chưa đọc được hoạt động.",
+    note: "Chỉ tính bài con tự nộp (trên app, ảnh bài giấy, bài link); bài người lớn nộp thay không tính.",
+  },
+  result: {
+    title: "Kết quả · 4 tuần",
+    firstTry: (p: number) => `Đúng lần đầu ${p}%`,
+    diff: (d: number) => (d === 0 ? "bằng 4 tuần trước" : `${d > 0 ? "tăng" : "giảm"} ${Math.abs(d)} điểm % so với 4 tuần trước`),
+    sent: (n: number) => `${n} bài trên app`,
+    noData: "Chưa đủ bài làm trên app để tính.",
+    weakest: (label: string, p: number) => `Cần luyện thêm: ${label} (${p}%)`,
+    unit: (code: string, done: number, total: number) => `Đang học ${code} · ${done} / ${total} Unit đã học`,
+    unitNoCurrent: (done: number, total: number) => `${done} / ${total} Unit đã học`,
+    unknown: "Chưa đọc được kết quả.",
+  },
+  waiting: {
+    title: "Đang chờ",
+    child: "Chờ con",
+    childLine: (doing: number, overdue: number | null) =>
+      doing === 0 ? "Không có bài nào đang làm." : `${doing} bài đang làm${overdue ? ` · ${overdue} bài đã qua hạn` : ""}`,
+    tutor: `Chờ ${tutorHonorific}`,
+    tutorNeed: (n: number, oldest: number | null) => (n === 0 ? "Không có bài chờ chấm." : `${n} bài chờ chấm${oldest !== null && oldest > 0 ? ` · lâu nhất ${oldest} ngày` : ""}`),
+    sessions: (n: number, last: string | null) => `${n} buổi học được ghi trong 14 ngày${last ? ` · gần nhất ${last}` : ""}`,
+    unknown: "Chưa đọc được.",
+  },
+  open: (alias: string) => `Mở trang của ${alias} →`,
+  back: "← Cả nhà",
+  progress: "Xem Tiến bộ →",
+  work: "Xem Bài tập →",
+  /** PQ2: the words of Tiến bộ explained for a parent. */
+  glossary: {
+    title: "Các chữ trên trang này nghĩa là gì?",
+    items: [
+      ["Đúng lần đầu", "Tỉ lệ câu con làm đúng ở lần làm đầu của mỗi bài trên app. Làm lại là để luyện, không tính."],
+      ["Mục kiến thức", "Một điều cụ thể con cần nắm, ví dụ “thì hiện tại hoàn thành” hay “đọc tìm ý chính”. Mỗi câu hỏi gắn với một mục."],
+      ["Chờ chấm", `Bài con đã nộp mà ${tutorHonorific} chưa chấm hoặc chưa góp ý. Con chỉ thấy góp ý sau khi ${tutorHonorific} xem.`],
+      ["Đang học / Unit", "Unit trong giáo trình con đang học. Số Unit đã học là số Unit được đánh dấu đã học xong."],
+    ] as readonly (readonly [string, string])[],
+  },
+} as const;

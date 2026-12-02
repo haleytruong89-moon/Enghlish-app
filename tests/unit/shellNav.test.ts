@@ -54,13 +54,22 @@ describe("staff sidebar model (hướng B, 26/11)", () => {
     const all = hrefs(buildNav("parent", NG, F));
     for (const h of all) {
       expect(h, h).not.toContain(AN);
-      expect(h.includes(NG) || h.startsWith("/settings/ai"), h).toBe(true);
+      expect(h.includes(NG) || h.startsWith("/settings/ai") || h === "/", h).toBe(true);
     }
   });
 
   it("only the parent gets the 'Phụ huynh' group", () => {
     expect(buildNav("tutor", NG, F).parent).toEqual([]);
-    expect(buildNav("parent", NG, F).parent.map((x) => [x.key, x.label])).toEqual([["aiSettings", aiSettingsCopy.navLink], ["delete", purgePage.link]]);
+    expect(buildNav("parent", NG, F).parent.map((x) => [x.key, x.label])).toEqual([["family", shellCopy.family], ["aiSettings", aiSettingsCopy.navLink], ["delete", purgePage.link]]);
+  });
+  it("Đợt 2: a parent with no child picked is on 'Cả nhà'; the grade button is calm for a parent", () => {
+    const none = buildNav("parent", null, F);
+    expect(none.sections.find((x) => x.key === "desk")).toMatchObject({ label: shellCopy.family, href: "/" });
+    expect(none.parent.map((x) => x.key)).toEqual(["aiSettings"]);
+    expect(buildNav("tutor", null, F).sections.find((x) => x.key === "desk")?.label).toBe(shellCopy.sections.desk);
+    expect(buildNav("parent", NG, F).quick.find((q) => q.key === "grade")).toMatchObject({ label: shellCopy.quick.gradeParent, calm: true });
+    expect(buildNav("tutor", NG, F).quick.find((q) => q.key === "grade")).toMatchObject({ label: shellCopy.quick.grade });
+    expect(buildNav("tutor", NG, F).quick.find((q) => q.key === "grade")?.calm).toBeUndefined();
   });
 
   it("with no child yet: no quick buttons, only the desk has a link", () => {

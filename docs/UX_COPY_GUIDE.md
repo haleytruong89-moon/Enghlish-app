@@ -453,3 +453,8 @@ Khác với kế hoạch: câu giới thiệu "Mỗi điều là một việc {t
 - `waitingToday` "nộp hôm nay" / `waitingStart` + `waitingDays(n)` "đã chờ n ngày" (số trong `data-count="work"`) sau "Chờ thầy/cô xem" ở Đã làm.
 - `newFeedbackStart` + `newFeedbackCount(n)` + `newFeedbackEnd` "Thầy/cô vừa xem n bài của bạn" + `newFeedbackOpen` "Mở Đã xem →" trên Hôm nay (cùng số với dấu "Mới"); `leadEarlier(n)` "n việc từ những ngày trước".
 
+
+## Cả nhà · Đợt 2 (03/12/2026)
+- `familyCopy` (chỉ người lớn): "Cả nhà", các mục Tuần này / 7 ngày qua / Kết quả · 4 tuần / Đang chờ ("Chờ con", "Chờ thầy/cô"). Được dùng chữ "qua hạn" vì chỉ người lớn thấy. **Không** có chữ so sánh hai con ("hơn", "xếp hạng", "so với …").
+- `shellCopy.family` "Cả nhà"; `shellCopy.quick.gradeParent` "Bài chờ thầy/cô chấm" (nút của phụ huynh, không đỏ).
+- `familyCopy.glossary`: 4 chữ của Tiến bộ giải thích cho phụ huynh, trong mục gập "Các chữ trên trang này nghĩa là gì?".

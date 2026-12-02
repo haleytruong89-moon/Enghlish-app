@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { deskCopy, fallbackLabels, home, pendingCopy, todayPage } from "@/lib/copy/vi";
+import { deskCopy, fallbackLabels, familyCopy, pendingCopy, todayPage } from "@/lib/copy/vi";
 import type { DeskData } from "@/lib/desk/load";
 import type { ShellData } from "@/lib/shell/shell";
 import type { TodayData } from "@/lib/tutorwork/load";
@@ -100,9 +100,10 @@ describe("Hôm nay (was Bàn làm việc)", () => {
     expect(h).toContain(deskCopy.curriculaUnavailable);
     expect(h).toContain(deskCopy.sessionsUnavailable);
   });
-  it("parent: the family summary line; tutor: none", () => {
-    expect(render("parent", data())).toContain(home.parentSummary(1));
-    expect(render("tutor", data())).not.toContain(home.parentSummary(1));
+  it("parent: a link back to Cả nhà (Đợt 2); tutor: none", () => {
+    expect(render("parent", data())).toContain('data-testid="desk-back-family"');
+    expect(render("parent", data())).toContain(familyCopy.back);
+    expect(render("tutor", data())).not.toContain('data-testid="desk-back-family"');
   });
 });
 

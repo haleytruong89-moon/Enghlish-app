@@ -1,11 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { DeskView } from "@/components/desk/DeskView";
+import { FamilyView } from "@/components/family/FamilyView";
 import { StaffShell } from "@/components/shell/StaffShell";
 import { StudentDeskShell } from "@/components/student/desk/StudentDeskShell";
 import { TodayView } from "@/components/student/desk/TodayView";
 import { deskCopy, home, studentDeskCopy } from "@/lib/copy/vi";
 import { loadDesk } from "@/lib/desk/load";
+import { loadFamilyCard } from "@/lib/family/load";
+import { loadTags } from "@/lib/tutorwork/load";
 import { loadHome } from "@/lib/home/loadHome";
 import { todayVn } from "@/lib/inquiries/dates";
 import { revisionsAvailable } from "@/lib/revision/load";
@@ -52,8 +55,25 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   }
 
   // Staff (tutor / parent): Bàn làm việc of one child (plan K9), in the workdesk shell.
-  const shell = toShell(data, firstParam((await searchParams).learner), await revisionsAvailable());
+  const hint = firstParam((await searchParams).learner);
+  const shell = toShell(data, hint, await revisionsAvailable());
   if (!shell) redirect("/login"); // unreachable: students returned above
+  if (shell.role === "parent" && hint === null && shell.learners.length > 0) {
+    // Đợt 2 (audit 01/12, PL1 + D1): a parent opens the app on "Cả nhà" — every child side by side; "/?learner=…" is one child's Hôm nay.
+    const entries = await Promise.all(
+      shell.learners.map(async (learner) => {
+        await requireLearnerPage(learner.id, "tutorwork:read");
+        await requireLearnerPage(learner.id, "goals:read"); // the week reads eng_week_facts with the admin client
+        const [card, tags] = await Promise.all([loadFamilyCard(shell, learner), loadTags(learner.trackId).catch(() => [])]);
+        return { learner, card, tagLabels: Object.fromEntries(tags.map((t) => [t.key, t.label])) };
+      }),
+    );
+    return (
+      <StaffShell shell={{ ...shell, current: null }}>
+        <FamilyView entries={entries} todayIso={todayVn()} />
+      </StaffShell>
+    );
+  }
   const learner = shell.current;
   if (!learner) {
     return (

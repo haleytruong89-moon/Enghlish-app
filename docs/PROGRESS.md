@@ -2483,3 +2483,17 @@ Tour chung: bước "Giao bài" nhắc nút "? Cách dùng AI". `GuidedTour` dù
 Sau rà soát: bài giao hôm nay mà hạn ghi lùi về trước (ghi bài cô giao trên lớp) vẫn tính là việc của bây giờ; bản nháp lưu hôm qua hoặc hôm nay vẫn giữ "Làm tiếp" dù hạn vừa qua; số trên màn của con đều nằm trong `data-count="work"`. Biết trước: "đã chờ n ngày" tính từ lần gửi mới nhất (gửi lại thì đếm lại), và bài người lớn ghi hộ cũng hiện số ngày chờ.
 
 Đổi so với audit: CQ3 không làm dạng "Hôm nay: 1 bài" (app chưa có khái niệm "việc của riêng hôm nay"), mà đếm việc chưa qua hạn. Bàn giao Project C: Launcher vẫn hiện tổng số việc còn lại (gồm bài từ những ngày trước); nếu muốn chỉ đếm việc của bây giờ thì hai bên thống nhất rồi đổi `eng_my_today_count` (cần SQL).
+
+## Đợt 2 sau audit màn con + bố mẹ: trang chủ bố mẹ "Cả nhà" (03/12/2026)
+
+**Không có SQL**, không AI. Làm PL1 + PQ1 + PQ2 của audit 01/12 (D1: hai con cạnh nhau).
+
+| Mã | Sau sửa |
+|---|---|
+| PL1 | Phụ huynh mở app (`/`) thấy **Cả nhà**: mỗi con một thẻ, cạnh nhau, **không xếp hạng, không cột so sánh**. Thẻ gồm: **Tuần này** (số bài / mục tiêu · "Đúng nhịp" / "Chậm hơn nhịp" / "Đạt" / "Chưa có mục tiêu"), **7 ngày qua** (ô từng ngày, số bài con tự nộp; "Con tự nộp gần nhất: …"), **Kết quả · 4 tuần** (đúng lần đầu + chênh với 4 tuần trước, mục cần luyện thêm, Unit đang học), **Đang chờ** (chờ con: bài đang làm, bài đã qua hạn; chờ thầy/cô: bài chờ chấm, chờ lâu nhất, số buổi học được ghi trong 14 ngày). Nút "Mở trang của An →" vào Hôm nay của con đó; ở đó có "← Cả nhà". Thanh trên có chip **Cả nhà** trước tên hai con; cột trái thêm "Cả nhà" trong nhóm Phụ huynh. Thầy/cô không đổi. |
+| PQ1 | Với phụ huynh: nút "Chấm bài" đổi thành **"Bài chờ thầy/cô chấm"**, không đỏ (vẫn hiện số). Thẻ "Bắt đầu với …" (việc dựng app của thầy/cô) không hiện cho phụ huynh. Hai hộp của phụ huynh (thay đổi cấp gần đây, chi phí AI) lên gần đầu trang Hôm nay của con. |
+| PQ2 | Tiến bộ có mục gập **"Các chữ trên trang này nghĩa là gì?"** (chỉ phụ huynh): đúng lần đầu, mục kiến thức, chờ chấm, Unit. |
+
+Số trên thẻ dùng lại số đã có: mục tiêu tuần (W4d), Tiến bộ › Tổng quan (4 tuần), tab Bài tập. "7 ngày qua" là đọc mới (chỉ đọc): bài trên app con tự làm (`attempts.provenance` in_app / pasted) + ảnh bài giấy / bài link con tự nộp (`submissions.submitted_by_role = 'student'`); người lớn nộp thay không tính. Phần nào không đọc được thì ghi "Chưa đọc được", không hiện số 0.
+
+**Cách thử trên preview:** đăng nhập tài khoản phụ huynh thử → trang đầu là "Cả nhà" với hai thẻ An (thử) và Nguyên (thử). Bấm "Mở trang của An (thử) →" → Hôm nay của An; bấm "← Cả nhà" quay lại. Cột trái: nút "Bài chờ thầy/cô chấm" không đỏ. Mở Tiến bộ → mục gập giải thích các chữ.

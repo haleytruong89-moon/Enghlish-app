@@ -763,3 +763,9 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - `lib/student/today.ts`: `isEarlier(t, today)` (làm được, không phải sửa bài, `dueOn < today`), `groupToday` → `{ main, earlier, off }`, `pickContinue(tasks, today)` ưu tiên `main`, `summarizeToday` (đếm `main`, kèm số `earlier`); `summarize` giữ nguyên = `eng_my_today_count`.
 - `TaskList`: bài link / PDF có thẻ hiện thẻ tại chỗ (`task-card`), nhóm `earlier-list`. `NewFeedbackLine` (client) dùng `countNew` như huy hiệu "Mới" của tab Đã xem.
 
+### 19.44. Cả nhà · trang chủ phụ huynh · Đợt 2 (không SQL)
+
+- `app/page.tsx`: phụ huynh, không có `?learner` → `FamilyView` với `shell.current = null` (cột trái chỉ có "Cả nhà" + nhóm Phụ huynh); `/?learner=id` giữ Hôm nay của một con. Mỗi con: cổng `tutorwork:read` + `goals:read` rồi mới đọc.
+- `lib/family/card.ts` (thuần): `buildFamilyCard(facts)` → tuần (`weekVerdict`: đạt / đúng nhịp = ≥ floor(mục tiêu × thứ / 7) / chậm / chưa có), 7 ngày VN, lần nộp gần nhất, kết quả từ `buildOverview`, mục yếu nhất, Unit, chờ con (`counts.doing`, `overdueFacts`), chờ thầy/cô (`counts.need`, `waiting.oldestDays`, buổi có `sessions > 0` trong 14 ngày). Không đọc được = `null`.
+- `lib/family/load.ts`: `loadRecentSends` / `loadLastSend` (admin, chỉ đọc; `attempts` in_app/pasted + `submissions` của con), còn lại dùng lại loader của Hôm nay.
+- `buildNav`: phụ huynh không chọn con → nhãn "Cả nhà"; có chọn con → thêm link `family` "/" ở nhóm Phụ huynh; nút grade của phụ huynh `calm` (không đỏ). `LearnerSwitcher` có chip "Cả nhà" cho phụ huynh.

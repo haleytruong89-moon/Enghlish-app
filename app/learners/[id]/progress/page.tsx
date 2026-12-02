@@ -8,6 +8,7 @@ import { buildOverview } from "@/lib/results/overview";
 import { loadNeedCount } from "@/lib/assigned/needCount";
 import { loadTags } from "@/lib/tutorwork/load";
 import { requireLearnerPage } from "@/lib/tutorwork/page";
+import { ProgressGlossary } from "@/components/family/ProgressGlossary";
 import { deskHref } from "@/lib/shell/paths";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function ProgressPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string | string[] }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const { learner } = await requireLearnerPage(id, "studio:read");
+  const { learner, member } = await requireLearnerPage(id, "studio:read");
   const tab = parseResultTab(Array.isArray(sp.tab) ? sp.tab[0] : sp.tab);
   const today = todayVn(); // one day for every number of the page
   const [data, tags, need] = await Promise.all([
@@ -31,6 +32,7 @@ export default async function ProgressPage({ params, searchParams }: { params: P
         <h1 className="text-2xl font-bold">{c.title(learner.alias)}</h1>
         <p className="mt-1 text-sm text-muted">{learnerWithTrack(learner.alias, learner.trackId)} · {c.intro}</p>
         <ProgressTabs learnerId={learner.id} current={tab} />
+        {member.role === "parent" ? <div className="mt-2"><ProgressGlossary /></div> : null}
         {tab === "tag" ? (
           <Link href={`/learners/${learner.id}/knowledge`} data-testid="results-knowledge-link" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">
             {c.knowledgeLink}
