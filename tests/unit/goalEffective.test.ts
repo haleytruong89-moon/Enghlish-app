@@ -122,4 +122,11 @@ describe("Đợt 3 (D2, 0048): an adult SETS the goal, counting from this week",
     expect(pendingProposal([p])?.id).toBe(p.id);
     expect(pendingProposal([p, set(3, "2026-11-30", "2026-12-02T03:00:00Z", "parent", p.id)])).toBeNull();
   });
+  it("a raise kept for next week (a 'set' applying next Monday) is upcoming with kind 'set'", () => {
+    const s3 = set(3, "2026-11-30", "2026-12-01T03:00:00Z");
+    const s5 = set(5, "2026-12-07", "2026-12-03T03:00:00Z");
+    expect(goalForWeek([s3, s5], "2026-11-30")).toBe(3);
+    expect(goalForWeek([s3, s5], "2026-12-07")).toBe(5);
+    expect(upcomingGoal([s3, s5], "2026-11-30")).toEqual({ pieces: 5, from: "2026-12-07", kind: "set" });
+  });
 });

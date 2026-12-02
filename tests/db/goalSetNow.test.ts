@@ -25,8 +25,8 @@ describe("an adult sets the weekly goal now (migration 0048)", () => {
     expect(err?.code, err?.message).toBe(code);
     if (re) expect(err?.message).toMatch(re);
   };
-  const setGoal = (learner: string, pieces: number, by: string, clientId: string = randomUUID()) =>
-    svc<S>("select english.eng_set_goal($1, $2, $3, $4) as r", [learner, pieces, by, clientId]);
+  const setGoal = (learner: string, pieces: number, by: string, clientId: string = randomUUID(), next = false) =>
+    svc<S>("select english.eng_set_goal($1, $2, $3, $4, $5) as r", [learner, pieces, by, clientId, next]);
   const thisMonday = async () => (await q1<{ d: string }>("select english.eng_week_start(now())::text as d"))[0]!.d;
 
   beforeAll(async () => {
@@ -39,7 +39,7 @@ describe("an adult sets the weekly goal now (migration 0048)", () => {
   });
 
   it("service_role only; never anon, a student or an adult's own session", async () => {
-    const sql = "select english.eng_set_goal(gen_random_uuid(), 3, gen_random_uuid(), 'abcdefgh1')";
+    const sql = "select english.eng_set_goal(gen_random_uuid(), 3, gen_random_uuid(), 'abcdefgh1', false)";
     await fail(as(db.client, "anon", null, async (q) => q(sql)), "42501");
     await fail(as(db.client, "authenticated", U().studentNguyen, async (q) => q(sql)), "42501");
     await fail(as(db.client, "authenticated", U().parent, async (q) => q(sql)), "42501");
@@ -95,5 +95,19 @@ describe("an adult sets the weekly goal now (migration 0048)", () => {
     // a 'set' without a start day, or by the child, breaks the shape check
     await fail(q1("insert into english.weekly_goals(learner_id, kind, pieces, by_member, by_role, client_id) values ($1, 'set', 3, $2, 'parent', 'abcdefgh9')", [AN(), M().parent]), "23514");
     await fail(q1("insert into english.weekly_goals(learner_id, kind, pieces, applies_from, by_member, by_role, client_id) values ($1, 'set', 3, english.eng_week_start(now()), $2, 'student', 'abcdefgh8')", [AN(), M().studentAn]), "23514");
+  });
+
+  it("p_next (the route keeps a week already met): counts from next Monday and is announced as upcoming", async () => {
+    const monday = await thisMonday();
+    const r = await setGoal(AN(), 6, M().parent, randomUUID(), true);
+    const next = (await q1<{ d: string }>("select ($1::date + 7)::text as d", [monday]))[0]!.d;
+    expect(r.applies_from).toBe(next);
+    const view = buildWeekView(parseWeekFacts(await svc("select english.eng_week_facts($1) as r", [AN()]))!);
+    expect(view.goal).not.toBe(6);
+    expect(view.upcoming).toMatchObject({ pieces: 6, from: next, kind: "set" });
+    // the same client id by another adult is refused (never someone else's result)
+    const id = randomUUID();
+    await setGoal(AN(), 4, M().parent, id);
+    await fail(setGoal(AN(), 4, M().tutorAn, id), "23505", /client_id_reused/);
   });
 });

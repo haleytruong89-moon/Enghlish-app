@@ -2507,7 +2507,11 @@ Số trên thẻ dùng lại số đã có: mục tiêu tuần (W4d), Tiến b�
 | Ai đặt | **Thầy/cô của em hoặc phụ huynh**, ở hộp "Mục tiêu tuần" trên Hôm nay của con (nút "Đặt mục tiêu tuần" / "Đổi mục tiêu"), hoặc từ thẻ Cả nhà ("Đặt mục tiêu tuần →"). |
 | Áp từ khi nào | **Ngay tuần này** (từ thứ Hai, giờ Việt Nam). Bài con đã nộp từ thứ Hai tuần này được tính luôn. |
 | Đề xuất của con | Con vẫn đề xuất đổi được. Thầy/cô đồng ý → áp từ tuần sau như cũ. Người lớn đặt khi con đang có đề xuất chờ → đề xuất đó được trả lời luôn. Phụ huynh vẫn không bấm "Đồng ý / Điều chỉnh" đề xuất (chỉ đặt). |
-| Đổi nhiều lần | Lần đặt mới nhất thắng. Sổ chỉ thêm, không xóa dòng cũ. |
+| Đổi nhiều lần | Lần đặt mới nhất thắng (kể cả khi thầy/cô đã đồng ý một số "từ tuần sau": ô đặt báo trước "… sẽ được thay bằng số này"). Sổ chỉ thêm, không xóa dòng cũ. |
+| Đã đạt thì giữ (phụ huynh chọn 03/12) | Tuần này con đã đạt mà người lớn nâng số → số mới áp từ thứ Hai tuần sau; tuần đã đạt, chuỗi và thành tích giữ nguyên. Hạ số thì áp ngay. |
+| Màn của con (phụ huynh chọn 03/12) | Một dòng trung tính "Mục tiêu tuần này: n bài/tuần (từ thứ Hai dd/mm)", không nói ai đặt. Câu luật trên trang Đặt mục tiêu của con sửa lại cho đúng cả hai đường. |
+
+**Quay lại khi hỏng:** nếu phải "Promote" bản code cũ trên Vercel sau khi đã có dòng mục tiêu do người lớn đặt, bản cũ không đọc được loại dòng mới nên hộp Mục tiêu tuần, thẻ tuần, chuỗi và thành tích tạm hiện "chưa mở" (không mất dữ liệu). Đưa lại bản mới là hiện lại. Không có bước SQL "down".
 
 **Việc phụ huynh làm sau khi gộp:** áp `0048` (workflow "Apply database migrations" hoặc SQL Editor), rồi mở Cả nhà → "Đặt mục tiêu tuần →" của An → 3 → "Áp dụng 3 bài/tuần từ tuần này"; làm tương tự cho Nguyên (D2: An 3, Nguyên 3). Chưa áp `0048` thì nút báo "Chức năng này chưa mở", không lỗi; phần còn lại chạy như cũ.
 

@@ -6,6 +6,8 @@
 --      Đặt khi con đang có đề xuất chờ: dòng 'set' TRẢ LỜI luôn đề xuất đó (responds_to) — đề xuất không còn chờ, thầy/cô không phải đồng ý nữa.
 --   2. eng_set_goal (service_role, sau requireAccess "goals:set"): người thao tác là thầy/cô (quan hệ còn hiệu lực) hoặc phụ huynh của gia đình em
 --      (eng_actor_may_manage); số bài 1–14; idempotent theo client_id (khác nội dung → 23505 client_id_reused).
+--      p_next = true → áp từ thứ Hai TUẦN SAU: route đặt khi NÂNG mục tiêu mà tuần này con ĐÃ ĐẠT (phụ huynh chọn 03/12 "đã đạt thì giữ";
+--      luật "đạt" nằm ở TypeScript, nên route quyết, hàm chỉ ghi).
 --   3. eng_week_facts_of: tuần đầu của mục tiêu tính cả dòng 'set' (chép NGUYÊN thân 0035, chỉ đổi một dòng).
 -- Chỉ thêm: không xóa / sửa dòng nào (bảng vẫn chỉ thêm, trigger 0035 giữ nguyên); chỉ nới ba ràng buộc CHECK. Không đụng schema public.
 -- Xóa dữ liệu một em: eng_purge_learner (0043) đã xóa mọi dòng weekly_goals của em, gồm dòng 'set' — không cần đổi. Cần 0035 đã áp.
@@ -23,7 +25,7 @@ alter table english.weekly_goals add constraint weekly_goals_shape check (
   or (kind = 'set' and pieces is not null and applies_from is not null and by_role in ('tutor', 'parent')));   -- responds_to: the proposal it answers, or null
 
 -- 2. Người lớn đặt mục tiêu, áp từ tuần này ---------------------------------------------------------------------------------------
-create or replace function english.eng_set_goal(p_learner uuid, p_pieces int, p_by uuid, p_client_id text) returns jsonb
+create or replace function english.eng_set_goal(p_learner uuid, p_pieces int, p_by uuid, p_client_id text, p_next boolean default false) returns jsonb
 language plpgsql volatile security definer set search_path = ''
 as $$
 declare
@@ -34,7 +36,7 @@ declare
   v_from date;
   v_id uuid;
 begin
-  if p_learner is null or p_pieces is null or p_by is null or p_client_id is null then
+  if p_learner is null or p_pieces is null or p_by is null or p_client_id is null or p_next is null then
     raise exception 'eng_set_goal: learner, pieces, actor and client id are required' using errcode = '22004';
   end if;
   select * into v_m from english.members m where m.id = p_by;
@@ -49,7 +51,7 @@ begin
 
   select * into v_old from english.weekly_goals g where g.learner_id = p_learner and g.client_id = p_client_id;
   if found then
-    if v_old.kind is distinct from 'set' or v_old.pieces is distinct from p_pieces then
+    if v_old.kind is distinct from 'set' or v_old.pieces is distinct from p_pieces or v_old.by_member is distinct from p_by then
       raise exception 'eng_set_goal: client_id was already used for another goal (client_id_reused)' using errcode = '23505';
     end if;
     return pg_catalog.jsonb_build_object('id', v_old.id, 'pieces', v_old.pieces, 'applies_from', v_old.applies_from, 'answered', v_old.responds_to, 'replayed', true);
@@ -65,18 +67,19 @@ begin
     and not exists (select 1 from english.weekly_goals r where r.responds_to = g.id)
   order by g.created_at desc, g.id desc limit 1;
 
-  v_from := english.eng_week_start(pg_catalog.now());   -- this week's Monday (Vietnam time): the goal counts NOW
+  -- This week's Monday (Vietnam time): the goal counts NOW; or next Monday when the route keeps a week already met (p_next).
+  v_from := english.eng_week_start(pg_catalog.now()) + (case when p_next then 7 else 0 end);
   insert into english.weekly_goals(learner_id, kind, pieces, applies_from, responds_to, by_member, by_role, client_id)
   values (p_learner, 'set', p_pieces, v_from, v_pending, p_by, v_m.role, p_client_id)
   returning id into v_id;
   insert into english.audit_log(actor_user_id, actor_role, action, family_id, learner_id, payload)
   values (v_m.user_id, v_m.role, 'goal.set', v_l.family_id, p_learner,
-          pg_catalog.jsonb_build_object('goal', v_id, 'pieces', p_pieces, 'answered', v_pending));          -- no text
+          pg_catalog.jsonb_build_object('goal', v_id, 'pieces', p_pieces, 'answered', v_pending, 'applies_from', v_from));          -- no text
   return pg_catalog.jsonb_build_object('id', v_id, 'pieces', p_pieces, 'applies_from', v_from, 'answered', v_pending, 'replayed', false);
 end
 $$;
-revoke execute on function english.eng_set_goal(uuid, int, uuid, text) from public, anon, authenticated;
-grant execute on function english.eng_set_goal(uuid, int, uuid, text) to service_role;
+revoke execute on function english.eng_set_goal(uuid, int, uuid, text, boolean) from public, anon, authenticated;
+grant execute on function english.eng_set_goal(uuid, int, uuid, text, boolean) to service_role;
 
 -- 3. Dữ kiện tuần: = bản 0035, chỉ thêm 'set' vào tuần đầu của mục tiêu ---------------------------------------------------------------
 create or replace function english.eng_week_facts_of(p_learner uuid) returns jsonb

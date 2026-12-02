@@ -53,7 +53,7 @@ function FamilyCardView({ entry: { learner, card, tagLabels } }: { entry: Family
             <span className="text-lg font-bold">{c.week.count(card.week.count, card.week.goal)}</span>
             <span className="ml-2 text-sm text-muted" data-verdict={card.week.verdict}>· {c.week.verdict[card.week.verdict]}</span>
             {card.week.goal === null ? (
-              <Link href={`${deskHref(id)}#goal-box`} data-testid={`family-set-goal-${id}`} className="ml-2 text-sm font-medium text-accent underline">{c.week.set}</Link>
+              <Link href={`${deskHref(id)}#goal-box`} data-testid={`family-set-goal-${id}`} className="ml-2 inline-flex min-h-11 items-center text-sm font-medium text-accent underline">{c.week.set}</Link>
             ) : null}
           </p>
         ) : (

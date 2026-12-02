@@ -55,15 +55,22 @@ export function firstGoalWeek(goals: readonly GoalRow[]): IsoDate | null {
   return d ?? null;
 }
 
+/** The decision that gives the goal of a week (newest with appliesFrom <= week); null = no goal that week. */
+export function goalSourceForWeek(goals: readonly GoalRow[], week: IsoDate): GoalRow | null {
+  let found: GoalRow | null = null;
+  for (const d of decisions(goals)) if ((d.appliesFrom as IsoDate) <= week) found = d;
+  return found;
+}
+
+export type UpcomingKind = "accept" | "adjust" | "set";
 /**
- * An agreed goal that starts next Monday and differs from this week's: the newest decision counting next week has not started yet.
- * A goal set for THIS week after an earlier "from next Monday" decision wins next week too (newest first), so nothing is announced then.
+ * A goal that starts next Monday and differs from this week's: the newest decision counting next week has not started yet (a tutor's
+ * answer to the child, or an adult's raise kept for next week because this week was already met). A goal set for THIS week after an
+ * earlier "from next Monday" decision wins next week too (newest first), so nothing is announced then.
  */
-export function upcomingGoal(goals: readonly GoalRow[], currentWeek: IsoDate): { pieces: number; from: IsoDate; kind: "accept" | "adjust" } | null {
-  const nextWeek = addWeeks(currentWeek, 1);
-  let source: GoalRow | null = null;
-  for (const d of decisions(goals)) if ((d.appliesFrom as IsoDate) <= nextWeek) source = d;
-  if (!source || (source.appliesFrom as IsoDate) <= currentWeek || (source.kind !== "accept" && source.kind !== "adjust")) return null;
+export function upcomingGoal(goals: readonly GoalRow[], currentWeek: IsoDate): { pieces: number; from: IsoDate; kind: UpcomingKind } | null {
+  const source = goalSourceForWeek(goals, addWeeks(currentWeek, 1));
+  if (!source || (source.appliesFrom as IsoDate) <= currentWeek || source.kind === "propose" || source.kind === "withdraw") return null;
   if (source.pieces === goalForWeek(goals, currentWeek)) return null;
   return { pieces: source.pieces as number, from: source.appliesFrom as IsoDate, kind: source.kind };
 }

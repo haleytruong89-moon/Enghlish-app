@@ -20,8 +20,10 @@ export interface GoalStore {
   withdraw(a: { goalId: string; clientId: string }): Promise<unknown>;
   /** eng_decide_goal with the service role, only after requireAccess. */
   decide(a: { goalId: string; action: "accept" | "adjust"; pieces: number | null; byMemberId: string; clientId: string; learnerId: string }): Promise<unknown>;
-  /** eng_set_goal with the service role, only after requireAccess. */
-  set(a: { learnerId: string; pieces: number; byMemberId: string; clientId: string }): Promise<unknown>;
+  /** eng_set_goal with the service role, only after requireAccess. `next` = count from next Monday (a raise in a week already met). */
+  set(a: { learnerId: string; pieces: number; byMemberId: string; clientId: string; next: boolean }): Promise<unknown>;
+  /** This week's goal and count (the same buildWeekView as every screen); null = unreadable / not applied. Only after requireAccess. */
+  weekNow(learnerId: string): Promise<{ goal: number | null; count: number } | null>;
 }
 
 export type GoalDeps = { user: AccessUser; store: GoalStore; access?: Partial<AccessDeps> };
@@ -92,6 +94,11 @@ export async function handleDecideGoal(deps: GoalDeps, learnerId: string, goalId
   }
 }
 
+/** True when a new goal must wait for next Monday: this week already met its goal and the new number is higher. Pure. */
+export function keepsMetWeek(now: { goal: number | null; count: number } | null, pieces: number): boolean {
+  return now !== null && now.goal !== null && now.count >= now.goal && pieces > now.goal;
+}
+
 /** POST /api/learners/:id/goals — the child's tutor or a parent sets the weekly goal; it counts from this week's Monday (set by the database). */
 export async function handleSetGoal(deps: GoalDeps, learnerId: string, rawBody: unknown): Promise<HandlerResult> {
   let grant: AccessGrant;
@@ -104,7 +111,10 @@ export async function handleSetGoal(deps: GoalDeps, learnerId: string, rawBody: 
   const parsed = setBodySchema.safeParse(rawBody);
   if (!parsed.success) return fail(400, "invalid_body");
   try {
-    const r = (await deps.store.set({ learnerId: grant.learner.id, pieces: parsed.data.pieces, byMemberId: grant.member.id, clientId: parsed.data.client_id })) as {
+    // "Đã đạt thì giữ" (parent, 03/12): raising the goal in a week the child already met counts from next Monday, so the met week stays met.
+    const now = await deps.store.weekNow(grant.learner.id);
+    const next = keepsMetWeek(now, parsed.data.pieces);
+    const r = (await deps.store.set({ learnerId: grant.learner.id, pieces: parsed.data.pieces, byMemberId: grant.member.id, clientId: parsed.data.client_id, next })) as {
       id: string; pieces: number; applies_from: string; answered: string | null; replayed: boolean;
     };
     return { status: r.replayed ? 200 : 201, body: { id: r.id, pieces: r.pieces, applies_from: r.applies_from, answered: r.answered, replayed: r.replayed } };

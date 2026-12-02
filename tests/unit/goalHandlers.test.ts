@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AccessStore, Learner, Member, Relationship } from "@/lib/auth/requireAccess";
 import { goalError } from "@/lib/goal/errors";
-import { handleDecideGoal, handleProposeGoal, handleSetGoal, handleWithdrawGoal, type GoalDeps, type GoalStore } from "@/lib/goal/handlers";
+import { handleDecideGoal, handleProposeGoal, handleSetGoal, handleWithdrawGoal, keepsMetWeek, type GoalDeps, type GoalStore } from "@/lib/goal/handlers";
 import { decideBodySchema, proposeBodySchema, withdrawBodySchema } from "@/lib/goal/schemas";
 import { ReviewDbError } from "@/lib/review/handlers";
 
@@ -35,10 +35,11 @@ const store = (over: Partial<GoalStore> = {}): GoalStore => ({
   withdraw: vi.fn(async () => ({ id: "y", replayed: false })),
   decide: vi.fn(async () => ({ id: "z", pieces: 5, applies_from: "2026-11-16", replayed: false })),
   set: vi.fn(async () => ({ id: "w", pieces: 3, applies_from: "2026-11-30", answered: null, replayed: false })),
+  weekNow: vi.fn(async () => ({ goal: null, count: 0 })),
   ...over,
 });
 const deps = (user: string | null, s: GoalStore): GoalDeps => ({ user: user ? { id: user } : null, store: s, access: { store: access } });
-const untouched = (s: GoalStore) => [s.propose, s.withdraw, s.decide, s.set].every((f) => vi.mocked(f).mock.calls.length === 0);
+const untouched = (s: GoalStore) => [s.propose, s.withdraw, s.decide, s.set, s.weekNow].every((f) => vi.mocked(f).mock.calls.length === 0);
 
 describe("the child proposes and withdraws (only their own)", () => {
   it("no session = 401; staff = 403 and nothing reaches the store", async () => {
@@ -153,7 +154,7 @@ describe("Đợt 3 (D2): the child's tutor or a parent sets the goal now", () =>
       const s = store();
       const r = await handleSetGoal(deps(u, s), NGUYEN, { client_id: "client-0001", pieces: 3 });
       expect(r).toEqual({ status: 201, body: { id: "w", pieces: 3, applies_from: "2026-11-30", answered: null, replayed: false } });
-      expect(s.set).toHaveBeenCalledWith({ learnerId: NGUYEN, pieces: 3, byMemberId: u === "u-parent" ? "m-parent" : "m-tutorNguyen", clientId: "client-0001" });
+      expect(s.set).toHaveBeenCalledWith({ learnerId: NGUYEN, pieces: 3, byMemberId: u === "u-parent" ? "m-parent" : "m-tutorNguyen", clientId: "client-0001", next: false });
     }
   });
   it("strict body: no start day, no learner, no actor; 1..14 pieces only; a replay answers 200", async () => {
@@ -170,5 +171,18 @@ describe("Đợt 3 (D2): the child's tutor or a parent sets the goal now", () =>
     expect((await handleSetGoal(deps("u-parent", boom(new ReviewDbError("42501", "eng_set_goal: … (adults_only)"))), NGUYEN, { client_id: "client-0001", pieces: 3 })).body).toMatchObject({ error: "adults_only" });
     expect((await handleSetGoal(deps("u-parent", boom(new ReviewDbError("23505", "eng_set_goal: … (client_id_reused)"))), NGUYEN, { client_id: "client-0001", pieces: 3 })).status).toBe(409);
     expect((await handleSetGoal(deps("u-parent", boom(new ReviewDbError("goal_unavailable", "missing"))), NGUYEN, { client_id: "client-0001", pieces: 3 })).body).toMatchObject({ error: "goal_unavailable" });
+  });
+  it("'đã đạt thì giữ': a raise in a week already met counts from next Monday; a lower number or an unmet week counts now", async () => {
+    expect(keepsMetWeek({ goal: 3, count: 3 }, 5)).toBe(true);
+    expect(keepsMetWeek({ goal: 3, count: 4 }, 4)).toBe(true);
+    expect(keepsMetWeek({ goal: 3, count: 3 }, 3)).toBe(false);
+    expect(keepsMetWeek({ goal: 3, count: 3 }, 2)).toBe(false);
+    expect(keepsMetWeek({ goal: 3, count: 2 }, 5)).toBe(false);
+    expect(keepsMetWeek({ goal: null, count: 9 }, 5)).toBe(false);
+    expect(keepsMetWeek(null, 5)).toBe(false);
+    const s = store({ weekNow: vi.fn(async () => ({ goal: 3, count: 3 })) });
+    await handleSetGoal(deps("u-parent", s), NGUYEN, { client_id: "client-0001", pieces: 5 });
+    expect(s.set).toHaveBeenCalledWith(expect.objectContaining({ next: true }));
+    expect(s.weekNow).toHaveBeenCalledWith(NGUYEN);
   });
 });

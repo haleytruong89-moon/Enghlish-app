@@ -295,7 +295,7 @@ Cách ③ chỉ ghi **điểm theo phần** nếu trang kết quả không ghi c
 Trần $10/tháng (đã có). Gia sư dành **~30 phút/tuần/em** ✅ 08/11 → đủ cho: chuẩn bị buổi (~5'), ghi buổi (~1'/buổi), xem kết quả và duyệt nháp (~15'), phần tháng chia đều.
 
 ### Mục tiêu của một tuần (bản 0.12, D40)
-Ba cách có mục tiêu: con đề xuất → thầy/cô **đồng ý** hoặc **điều chỉnh** (áp từ thứ Hai tuần sau); thầy/cô hoặc phụ huynh **đặt** (áp từ thứ Hai tuần này; nếu con đang có đề xuất chờ thì trả lời luôn đề xuất đó). Mục tiêu của tuần W = quyết định **mới nhất** (theo lúc ghi) có ngày áp ≤ W. Sổ mục tiêu chỉ thêm; đổi = thêm dòng mới.
+Ba cách có mục tiêu: con đề xuất → thầy/cô **đồng ý** hoặc **điều chỉnh** (áp từ thứ Hai tuần sau); thầy/cô hoặc phụ huynh **đặt** (áp từ thứ Hai tuần này; nếu con đang có đề xuất chờ thì trả lời luôn đề xuất đó). Mục tiêu của tuần W = quyết định **mới nhất** (theo lúc ghi) có ngày áp ≤ W. Sổ mục tiêu chỉ thêm; đổi = thêm dòng mới. **Đã đạt thì giữ:** người lớn nâng số trong tuần con đã đạt thì số mới áp từ thứ Hai tuần sau (máy chủ quyết theo cùng luật "đạt" của TypeScript). Con chỉ thấy một dòng trung tính, không biết ai đặt.
 
 ### Quy tắc đếm bài vào mục tiêu tuần (W4d, bản 0.7)
 Một **bài** là một việc đã nộp: một bước trên app, hoặc một bài giao link / PDF. Bài giao link / PDF chỉ tính vào **một tuần**: tuần của lần nộp **sớm nhất** trong các lần nộp của nó. Với ảnh / PDF người lớn nộp thay vào thứ Hai–thứ Ba, người lớn chọn "Tuần này" hoặc "Tuần trước" (máy chủ kiểm); không tính bài link người lớn nộp thay, bài ghi trong buổi, bài nạp, lần thử lại câu, lượt mở app. Thành tích "Bài đầu tiên" chỉ từ bài con tự nộp.

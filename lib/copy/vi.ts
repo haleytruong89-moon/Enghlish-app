@@ -3774,7 +3774,12 @@ export const weeklyGoalCopy = {
   changeGoal: "Đổi mục tiêu",
   seeJourney: "Xem hành trình",
   pendingTag: (pieces: number) => `Chờ ${tutorHonorific} đồng ý: ${pieces} bài/tuần`,
-  upcomingTag: (pieces: number, kind: "accept" | "adjust" = "accept") => `${tutorHonorificCap} ${kind === "adjust" ? "đã chỉnh" : "đã đồng ý"} · từ tuần sau: ${pieces} bài/tuần`,
+  upcomingTag: (pieces: number, kind: "accept" | "adjust" | "set" = "accept") =>
+    kind === "set" ? `Từ tuần sau: ${pieces} bài/tuần` : `${tutorHonorificCap} ${kind === "adjust" ? "đã chỉnh" : "đã đồng ý"} · từ tuần sau: ${pieces} bài/tuần`,
+  /** Đợt 3 (D40): an adult set this week's goal. Neutral: never says who (parent chose 03/12). */
+  setNowStart: "Mục tiêu tuần này:",
+  setNowCount: (pieces: number) => `${pieces} bài/tuần`,
+  setNowFrom: "từ thứ Hai",
   unavailable: `Mục tiêu tuần chưa mở. ${tutorHonorificCap} sẽ báo khi sẵn sàng.`,
   // trang "Đặt mục tiêu tuần"
   pageTitle: "Đặt mục tiêu tuần",
@@ -3786,7 +3791,7 @@ export const weeklyGoalCopy = {
   words: ["nhẹ nhàng", "vừa phải", "đều đặn", "chăm hơn"] as readonly string[],
   suggest: "Gợi ý:",
   suggestRange: (low: number, high: number) => (low === high ? `Mấy tuần gần đây bạn nộp ${low} bài mỗi tuần.` : `Mấy tuần gần đây bạn nộp ${low}–${high} bài mỗi tuần.`),
-  rules: "Chỉ tính bài bạn đã nộp — mở app không tính. Một tuần “đạt” khi bạn nộp đủ số bài đã chọn. Chuỗi tuần là các tuần đạt liên tiếp. Mục tiêu mới áp dụng từ tuần sau. Lỡ một tuần thì chuỗi tính lại từ tuần sau, không sao cả.",
+  rules: `Chỉ tính bài bạn đã nộp — mở app không tính. Một tuần “đạt” khi bạn nộp đủ số bài của mục tiêu. Chuỗi tuần là các tuần đạt liên tiếp. Mục tiêu bạn chọn dùng từ tuần sau, khi ${tutorHonorific} đồng ý. Mục tiêu người lớn đặt thì dùng ngay tuần này. Tuần đã đạt thì vẫn tính là đạt. Lỡ một tuần thì chuỗi tính lại từ tuần sau, không sao cả.`,
   oneIsOne: "Một bài là một bài đã nộp, dù dài hay ngắn.",
   send: `Gửi ${tutorHonorific}`,
   sending: "Đang gửi…",
@@ -3795,7 +3800,8 @@ export const weeklyGoalCopy = {
   waitingNote: (current: number | null) => (current === null ? "Trong lúc chờ, bạn cứ làm bài như mọi khi." : `Trong lúc chờ, mục tiêu cũ (${current} bài/tuần) vẫn dùng như bình thường.`),
   withdraw: "Rút lại",
   withdrawing: "Đang rút lại…",
-  agreed: (pieces: number, kind: "accept" | "adjust" = "accept") => `${tutorHonorificCap} ${kind === "adjust" ? "đã chỉnh" : "đã đồng ý"}: ${pieces} bài/tuần. Áp dụng từ tuần sau.`,
+  agreed: (pieces: number, kind: "accept" | "adjust" | "set" = "accept") =>
+    kind === "set" ? `Mục tiêu từ tuần sau: ${pieces} bài/tuần.` : `${tutorHonorificCap} ${kind === "adjust" ? "đã chỉnh" : "đã đồng ý"}: ${pieces} bài/tuần. Áp dụng từ tuần sau.`,
   back: "‹ Hành trình",
   errors: {
     out_of_range: "Số bài này nằm ngoài khoảng gợi ý. Bạn chọn lại nhé.",
@@ -3920,7 +3926,7 @@ export const thenNowPickerCopy = {
   } as Record<string, string>,
 } as const;
 
-/** Phía người lớn: hộp "Mục tiêu tuần" ở Bàn làm việc. Chỉ thầy/cô của em đồng ý hoặc điều chỉnh (Q19); phụ huynh xem. */
+/** Phía người lớn: hộp "Mục tiêu tuần" ở Hôm nay của con. Chỉ thầy/cô của em đồng ý hoặc điều chỉnh đề xuất (Q19); thầy/cô hoặc phụ huynh đặt mục tiêu áp ngay (D40). */
 export const goalDeskCopy = {
   title: "Mục tiêu tuần",
   thisWeek: (done: number, goal: number, streak: number) => `Tuần này ${done}/${goal} bài · chuỗi ${streak} tuần`,
@@ -3942,6 +3948,9 @@ export const goalDeskCopy = {
   setSave: (n: number) => `Áp dụng ${n} bài/tuần từ tuần này`,
   setNote: (from: string) => `Áp dụng ngay cho tuần này (từ thứ Hai ${from}). Con vẫn đề xuất đổi được.`,
   setAnswers: (n: number) => `Đề xuất ${n} bài của con sẽ được trả lời bằng số này.`,
+  setSaveBare: "Áp dụng",
+  setReplaces: (n: number, from: string) => `Mục tiêu ${n} bài/tuần từ thứ Hai ${from} sẽ được thay bằng số này.`,
+  setKeepsMet: (from: string) => `Tuần này con đã đạt mục tiêu, nên số cao hơn áp dụng từ thứ Hai ${from} (tuần đã đạt vẫn tính là đạt).`,
   savedNow: "Đã lưu. Mục tiêu áp dụng từ tuần này.",
   setBadPieces: "Số bài phải từ 1 đến 14.",
   countsHint: "Chỉ tính bài con đã nộp, và ảnh / PDF bài giấy người lớn nộp thay (tính vào tuần chọn lúc nộp). Bài ghi trong buổi, bài nạp và bài link người lớn nộp thay không tính.",
@@ -3954,7 +3963,7 @@ export const goalDeskCopy = {
     already_answered: "Đề xuất này đã được trả lời hoặc con đã rút lại. Tải lại trang để xem.",
     bad_pieces: "Số bài phải từ 1 đến 14 và khác số con đề xuất.",
     bad_ref: "Đề xuất này không còn nữa. Tải lại trang.",
-    goal_unavailable: "Chức năng này chưa mở (cần cập nhật cơ sở dữ liệu: migration 0048).",
+    goal_unavailable: "Chức năng này chưa mở (cần cập nhật cơ sở dữ liệu).",
     generic: "Chưa lưu được. Thử lại nhé.",
   } as Record<string, string>,
 } as const;

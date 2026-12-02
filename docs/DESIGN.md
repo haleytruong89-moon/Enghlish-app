@@ -773,6 +773,7 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 ### 19.45. Mục tiêu tuần người lớn đặt sẵn · Đợt 3 (`0048`, PRD D40)
 
 - `0048_goal_set_now.sql`: `weekly_goals` nhận `kind = 'set'` và `by_role = 'parent'` (nới 3 CHECK, bảng vẫn chỉ thêm); `eng_set_goal(p_learner, p_pieces, p_by, p_client_id)` (service_role, sau `requireAccess("goals:set")`; actor = thầy/cô còn quan hệ hoặc phụ huynh của gia đình qua `eng_actor_may_manage`; 1–14; `applies_from = eng_week_start(now())`; trả lời đề xuất đang chờ qua `responds_to`; idempotent theo `client_id`; audit `goal.set`); `eng_week_facts_of` tính tuần đầu của mục tiêu gồm cả `set`.
-- TS: `GoalKind` thêm `set`, `byRole` thêm `parent`; `goalForWeek` không đổi (quyết định mới nhất có `appliesFrom ≤ W`); `upcomingGoal` lấy nguồn của mục tiêu tuần sau, chỉ báo khi nguồn là accept / adjust chưa bắt đầu và khác tuần này.
+- `eng_set_goal(..., p_next boolean default false)`: `p_next` → áp từ thứ Hai tuần sau. Route (`handleSetGoal`) đặt `p_next` bằng `keepsMetWeek(weekNow, pieces)` = tuần này đã đạt và số mới cao hơn ("đã đạt thì giữ", 03/12), đọc qua cùng `buildWeekView`.
+- TS: `GoalKind` thêm `set`, `byRole` thêm `parent`; `goalForWeek` không đổi (quyết định mới nhất có `appliesFrom ≤ W`); `goalSourceForWeek`; `upcomingGoal` lấy nguồn của mục tiêu tuần sau (accept / adjust / set chưa bắt đầu, khác tuần này); `WeekView.setThisWeek` → dòng trung tính trên `WeekCard` của con.
 - Route `POST /api/learners/[id]/goals` (`handleSetGoal`; body chỉ `{ pieces, client_id }`). `GoalBox` có "Đặt mục tiêu tuần" / "Đổi mục tiêu" cho thầy/cô và phụ huynh (`canSet`); thẻ Cả nhà có "Đặt mục tiêu tuần →" khi chưa có mục tiêu.
 

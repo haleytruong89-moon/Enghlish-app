@@ -30,6 +30,11 @@ export function WeekCard({ view }: { view: WeekView }) {
           <div role="img" aria-label={c.dotsLabel(view.count, view.goal)}>
             <Dots done={view.count} goal={view.goal} />
           </div>
+          {view.setThisWeek ? (
+            <p className="text-sm" data-testid="week-set-now">
+              {c.setNowStart} <span data-count="work">{c.setNowCount(view.goal)}</span> ({c.setNowFrom} <time dateTime={view.week}>{ddmm(view.week)}</time>)
+            </p>
+          ) : null}
           {view.met ? (
             <p className="font-semibold text-accent" data-testid="week-met">{c.reached}</p>
           ) : (

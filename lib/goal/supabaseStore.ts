@@ -3,6 +3,8 @@ import { ReviewDbError } from "@/lib/review/handlers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createUserClient } from "@/lib/supabase/server";
 import { createSupabaseWorkStore } from "@/lib/work/supabaseStore";
+import { loadWeekFactsResult } from "@/lib/student/weekLoad";
+import { buildWeekView } from "@/lib/student/weekView";
 import { isMissingFunction } from "./errors";
 import type { GoalStore } from "./handlers";
 
@@ -34,10 +36,16 @@ export function createSupabaseGoalStore(): GoalStore {
       if (error) dbError("eng_decide_goal", error);
       return data;
     },
-    async set({ learnerId, pieces, byMemberId, clientId }) {
-      const { data, error } = await createAdminClient().rpc("eng_set_goal", { p_learner: learnerId, p_pieces: pieces, p_by: byMemberId, p_client_id: clientId });
+    async set({ learnerId, pieces, byMemberId, clientId, next }) {
+      const { data, error } = await createAdminClient().rpc("eng_set_goal", { p_learner: learnerId, p_pieces: pieces, p_by: byMemberId, p_client_id: clientId, p_next: next });
       if (error) dbError("eng_set_goal", error);
       return data;
+    },
+    async weekNow(learnerId) {
+      const r = await loadWeekFactsResult(learnerId);
+      if (r.kind !== "ok") return null;
+      const v = buildWeekView(r.facts);
+      return { goal: v.goal, count: v.count };
     },
   };
 }

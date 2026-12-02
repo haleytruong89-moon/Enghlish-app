@@ -35,18 +35,23 @@ export function GoalBox({ learnerId, alias, canDecide, canSet = false, view }: {
   const [startedOn, setStartedOn] = useState<string | null>(null);
   const book = useRef(clientIdBook());
   const [setting, setSetting] = useState(false);
-  const [newPieces, setNewPieces] = useState(String(view.goal ?? view.pending?.pieces ?? ""));
-  const [setDone, setSetDone] = useState(false);
+  const [newPieces, setNewPieces] = useState("");
+  const [setSaved, setSetSaved] = useState<string | null>(null);
+  const [setErr, setSetErr] = useState<string | null>(null);
+  const typed = Number(newPieces);
+  const valid = newPieces.trim() !== "" && Number.isInteger(typed) && typed >= 1 && typed <= 14;
+  // "Đã đạt thì giữ" (03/12): the server decides; this only tells the adult before they press.
+  const keepsMet = valid && view.goal !== null && view.count >= view.goal && typed > view.goal;
 
   async function setNow() {
     if (busy) return;
-    const n = Number(newPieces);
-    if (!Number.isInteger(n) || n < 1 || n > 14) {
-      setProblem(c.setBadPieces);
+    if (!valid) {
+      setSetErr(c.setBadPieces);
       return;
     }
+    const n = typed;
     setBusy(true);
-    setProblem(null);
+    setSetErr(null);
     try {
       const res = await fetch(`/api/learners/${learnerId}/goals`, {
         method: "POST",
@@ -56,16 +61,17 @@ export function GoalBox({ learnerId, alias, canDecide, canSet = false, view }: {
       book.current.settle({ ok: res.ok, status: res.status });
       if (!res.ok) {
         const err = (await res.json().catch(() => null)) as { error?: string } | null;
-        setProblem(err?.error === "bad_pieces" ? c.setBadPieces : c.errors[err?.error ?? ""] ?? c.errors.generic ?? "");
+        setSetErr(err?.error === "bad_pieces" ? c.setBadPieces : c.errors[err?.error ?? ""] ?? c.errors.generic ?? "");
         return;
       }
+      const ok = (await res.json().catch(() => null)) as { applies_from?: string } | null;
       setSetting(false);
-      setSetDone(true);
       setStartedOn(null);
+      setSetSaved(ok?.applies_from && ok.applies_from !== view.week ? c.savedFrom(ddmm(ok.applies_from)) : c.savedNow);
       router.refresh();
     } catch {
       book.current.settle({ ok: false, status: 0 });
-      setProblem(c.errors.generic ?? "");
+      setSetErr(c.errors.generic ?? "");
     } finally {
       setBusy(false);
     }
@@ -95,6 +101,7 @@ export function GoalBox({ learnerId, alias, canDecide, canSet = false, view }: {
       }
       const ok = (await res.json().catch(() => null)) as { applies_from?: string } | null;
       if (ok?.applies_from) setStartedOn(ok.applies_from);
+      setSetSaved(null);
       setAdjusting(false);
       router.refresh();
     } catch {
@@ -112,7 +119,7 @@ export function GoalBox({ learnerId, alias, canDecide, canSet = false, view }: {
         {view.goal === null ? c.thisWeekNoGoal(view.count) : c.thisWeek(view.count, view.goal, view.streak)}
       </p>
       {startedOn ? <p className="mt-1 text-sm font-semibold" role="status" data-testid="goal-box-saved">{c.savedFrom(ddmm(startedOn))}</p> : null}
-      {setDone ? <p className="mt-1 text-sm font-semibold" role="status" data-testid="goal-box-set-saved">{c.savedNow}</p> : null}
+      {setSaved && !startedOn ? <p className="mt-1 text-sm font-semibold" role="status" data-testid="goal-box-set-saved">{setSaved}</p> : null}
       {view.upcoming ? <p className="mt-1 text-sm text-muted" data-testid="goal-box-upcoming">{c.upcoming(view.upcoming.pieces, ddmm(view.upcoming.from))}</p> : null}
       {view.pending ? (
         <div className="mt-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-3" data-testid="goal-box-pending">
@@ -137,7 +144,7 @@ export function GoalBox({ learnerId, alias, canDecide, canSet = false, view }: {
           ) : (
             <p className="mt-2 text-sm font-semibold" data-testid="goal-box-parent-note">{c.parentWaiting}</p>
           )}
-          {problem && !setting ? <p role="alert" className="mt-2 text-sm font-semibold text-[#8a1f11]" data-testid="goal-box-problem">{problem}</p> : null}
+          {problem ? <p role="alert" className="mt-2 text-sm font-semibold text-[#8a1f11]" data-testid="goal-box-problem">{problem}</p> : null}
         </div>
       ) : view.goal === null && !view.upcoming ? (
         <p className="mt-2 text-sm text-muted">{c.noGoalHint}</p>
@@ -151,16 +158,21 @@ export function GoalBox({ learnerId, alias, canDecide, canSet = false, view }: {
                 <input type="number" inputMode="numeric" min={1} max={14} value={newPieces} onChange={(e) => setNewPieces(e.target.value)} data-testid="goal-set-input" className="min-h-11 w-28 rounded-xl border border-line px-3 text-[16px]" />
               </label>
               <button type="button" disabled={busy} onClick={setNow} data-testid="goal-set-save" className={`${BTN} bg-accent text-white disabled:opacity-60`}>
-                {busy ? c.saving : c.setSave(Number.isInteger(Number(newPieces)) && Number(newPieces) > 0 ? Number(newPieces) : 0)}
+                {busy ? c.saving : valid ? c.setSave(typed) : c.setSaveBare}
               </button>
-              <button type="button" disabled={busy} onClick={() => { setSetting(false); setProblem(null); }} className={`${BTN} border border-line bg-white`}>{c.cancel}</button>
+              <button type="button" disabled={busy} onClick={() => { setSetting(false); setSetErr(null); }} className={`${BTN} border border-line bg-white`}>{c.cancel}</button>
             </div>
-            <p className="mt-2 text-sm text-muted">{c.setNote(ddmm(view.week))}</p>
+            {keepsMet ? (
+              <p className="mt-2 text-sm font-semibold" data-testid="goal-set-keeps-met">{c.setKeepsMet(ddmm(view.nextMonday))}</p>
+            ) : (
+              <p className="mt-2 text-sm text-muted">{c.setNote(ddmm(view.week))}</p>
+            )}
+            {view.upcoming && !keepsMet ? <p className="mt-1 text-sm font-semibold" data-testid="goal-set-replaces">{c.setReplaces(view.upcoming.pieces, ddmm(view.upcoming.from))}</p> : null}
             {view.pending ? <p className="mt-1 text-sm text-muted" data-testid="goal-set-answers">{c.setAnswers(view.pending.pieces)}</p> : null}
-            {problem ? <p role="alert" className="mt-2 text-sm font-semibold text-[#8a1f11]" data-testid="goal-set-problem">{problem}</p> : null}
+            {setErr ? <p role="alert" className="mt-2 text-sm font-semibold text-[#8a1f11]" data-testid="goal-set-problem">{setErr}</p> : null}
           </div>
         ) : (
-          <button type="button" onClick={() => { setSetting(true); setProblem(null); setSetDone(false); }} data-testid="goal-set-open" className={`${BTN} mt-3 border border-line bg-white`}>
+          <button type="button" onClick={() => { setNewPieces(String(view.goal ?? view.pending?.pieces ?? "")); setSetting(true); setSetErr(null); setSetSaved(null); }} data-testid="goal-set-open" className={`${BTN} mt-3 border border-line bg-white`}>
             {view.goal === null ? c.setOpen : c.setChange}
           </button>
         )

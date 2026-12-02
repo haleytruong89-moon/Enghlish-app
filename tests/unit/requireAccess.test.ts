@@ -148,7 +148,7 @@ describe("requireAccess", () => {
     expect(await status("parent", AN, "work:submit")).toBe(403);
   });
 
-  it("W4d: goals — the learner's tutor reads and decides; the parent only reads; the child's own goal work is work:submit", async () => {
+  it("W4d / Đợt 3: goals — the learner's tutor reads and decides; the parent reads and sets but never decides; the child's own goal work is work:submit", async () => {
     expect(await status("tutorAn", AN, "goals:read")).toBe(200);
     expect(await status("tutorAn", AN, "goals:decide")).toBe(200);
     expect(await status("parent", AN, "goals:read")).toBe(200);
@@ -156,6 +156,10 @@ describe("requireAccess", () => {
     expect(await status("studentAn", AN, "goals:read")).toBe(403);
     expect(await status("studentAn", AN, "goals:decide")).toBe(403);
     expect(await status("tutorAn", NGUYEN, "goals:decide")).toBe(404);
+    expect(await status("tutorAn", AN, "goals:set")).toBe(200);
+    expect(await status("parent", AN, "goals:set")).toBe(200);
+    expect(await status("studentAn", AN, "goals:set")).toBe(403);
+    expect(await status("tutorAn", NGUYEN, "goals:set")).toBe(404);
   });
 
   it("out of scope wins over action: never 403 for someone else's learner", async () => {

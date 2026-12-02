@@ -14,7 +14,7 @@ type Props = {
   pending: { id: string; pieces: number } | null;
   upcomingPieces: number | null;
   /** "adjust" = the tutor changed the number: the child is told so, not "agreed". */
-  upcomingKind?: "accept" | "adjust";
+  upcomingKind?: "accept" | "adjust" | "set";
   suggestion: string | null;
 };
 
