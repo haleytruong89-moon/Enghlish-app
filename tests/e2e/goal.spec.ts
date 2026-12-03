@@ -3,7 +3,8 @@ import { goalDeskCopy, weeklyGoalCopy } from "@/lib/copy/vi";
 import { deskHref } from "@/lib/shell/paths";
 import { LEARNER_IDS, loginAs, studentVisibleText } from "./helpers";
 
-// W4d: the child proposes a weekly goal, the child's tutor adjusts it, the child then sees it "from next week". The parent only reads (Q19).
+// W4d: the child proposes a weekly goal, the child's tutor adjusts it, the child then sees it "from next week". Only the tutor answers a proposal (Q19);
+// since Đợt 3 (D2) the tutor or the parent can also set a goal that counts from this week.
 // The ledger is append-only, so the test starts by taking back a waiting proposal left by an earlier run.
 test.describe.configure({ mode: "serial" });
 const NG = LEARNER_IDS.nguyen;
@@ -49,7 +50,7 @@ test.describe("W4d weekly goal", () => {
     await tutor.close();
   });
 
-  test("the parent reads the goal but has no buttons; the child of the other tutor is out of reach", async ({ browser }) => {
+  test("the parent cannot answer the child's proposal; the child of the other tutor is out of reach", async ({ browser }) => {
     const ctx = await browser.newContext();
     const p = await ctx.newPage();
     await loginAs(p, "parent");
@@ -67,5 +68,27 @@ test.describe("W4d weekly goal", () => {
     const res2 = await t.request.post(`/api/learners/${NG}/goals/00000000-0000-0000-0000-000000000000`, { data: { action: "accept", client_id: "e2e-other-goal-1" } });
     expect(res2.status()).toBe(404);
     await other.close();
+  });
+
+  test("Đợt 3 (D2): the parent sets 3 now; it counts this week and replaces the 'from next week' line", async ({ browser }) => {
+    const ctx = await browser.newContext();
+    const p = await ctx.newPage();
+    await loginAs(p, "parent");
+    await p.goto(deskHref(NG));
+    const box = p.getByTestId("goal-box");
+    await box.getByTestId("goal-set-open").click();
+    await box.getByTestId("goal-set-input").fill("3");
+    await box.getByTestId("goal-set-save").click();
+    await expect(box.getByTestId("goal-box-set-saved")).toHaveText(goalDeskCopy.savedNow);
+    await expect(box.getByTestId("goal-box-line")).toContainText("/3 bài");
+    await expect(box.getByTestId("goal-box-upcoming")).toHaveCount(0);
+    // A student cannot set a goal through the adults' route.
+    await ctx.close();
+    const child = await browser.newContext();
+    const cp = await child.newPage();
+    await loginAs(cp, "studentNguyen");
+    const res = await cp.request.post(`/api/learners/${NG}/goals`, { data: { pieces: 3, client_id: "e2e-child-set-goal-1" } });
+    expect(res.status()).toBe(403);
+    await child.close();
   });
 });

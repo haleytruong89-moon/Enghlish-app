@@ -92,3 +92,41 @@ describe("the options the child can pick", () => {
     expect(goalOptions({ min: 3, max: 6 })).toEqual([3, 4, 5, 6]);
   });
 });
+
+describe("Đợt 3 (D2, 0048): an adult SETS the goal, counting from this week", () => {
+  const set = (pieces: number, week: string, at: string, by: "tutor" | "parent" = "parent", respondsTo: string | null = null): GoalRow =>
+    row({ kind: "set", pieces, appliesFrom: week, respondsTo, byRole: by, createdAt: at });
+  it("counts in the week it was set (Thursday 03/12 → week of Monday 30/11), and is the first goal week", () => {
+    const g = [set(3, "2026-11-30", "2026-12-03T03:00:00Z")];
+    expect(goalForWeek(g, "2026-11-23")).toBeNull();
+    expect(goalForWeek(g, "2026-11-30")).toBe(3);
+    expect(goalForWeek(g, "2026-12-07")).toBe(3);
+    expect(firstGoalWeek(g)).toBe("2026-11-30");
+  });
+  it("the newest decision wins: a set after an accept of next Monday wins next week too, and nothing is announced", () => {
+    const accept = decided("accept", 5, "2026-12-01T03:00:00Z"); // applies 07/12
+    const s = set(3, "2026-11-30", "2026-12-02T03:00:00Z");
+    expect(goalForWeek([accept, s], "2026-11-30")).toBe(3);
+    expect(goalForWeek([accept, s], "2026-12-07")).toBe(3);
+    expect(upcomingGoal([accept, s], "2026-11-30")).toBeNull();
+  });
+  it("a tutor's accept AFTER a set still starts next Monday and is announced", () => {
+    const s = set(3, "2026-11-30", "2026-12-01T03:00:00Z", "tutor");
+    const accept = decided("adjust", 5, "2026-12-02T03:00:00Z"); // applies 07/12
+    expect(goalForWeek([s, accept], "2026-11-30")).toBe(3);
+    expect(goalForWeek([s, accept], "2026-12-07")).toBe(5);
+    expect(upcomingGoal([s, accept], "2026-11-30")).toEqual({ pieces: 5, from: "2026-12-07", kind: "adjust" });
+  });
+  it("a set answering the waiting proposal closes it", () => {
+    const p = row({ kind: "propose", pieces: 4, createdAt: "2026-12-01T03:00:00Z" });
+    expect(pendingProposal([p])?.id).toBe(p.id);
+    expect(pendingProposal([p, set(3, "2026-11-30", "2026-12-02T03:00:00Z", "parent", p.id)])).toBeNull();
+  });
+  it("a raise kept for next week (a 'set' applying next Monday) is upcoming with kind 'set'", () => {
+    const s3 = set(3, "2026-11-30", "2026-12-01T03:00:00Z");
+    const s5 = set(5, "2026-12-07", "2026-12-03T03:00:00Z");
+    expect(goalForWeek([s3, s5], "2026-11-30")).toBe(3);
+    expect(goalForWeek([s3, s5], "2026-12-07")).toBe(5);
+    expect(upcomingGoal([s3, s5], "2026-11-30")).toEqual({ pieces: 5, from: "2026-12-07", kind: "set" });
+  });
+});

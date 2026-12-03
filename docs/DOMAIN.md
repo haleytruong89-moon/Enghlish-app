@@ -1,4 +1,4 @@
-# Luật và dữ liệu nghiệp vụ · Bàn làm việc gia sư (bản 0.11 · L2 26/11/2026: "Đang học" tự chạy theo bài con nộp (§5.1); trước đó 0.9 thêm E1 21/11/2026: gia sư AI tiếng Anh, nút "Hỏi" trong bài luyện Studio, luật G1–G9; trước đó 0.8 thêm W4e 16/11/2026: con thấy tên cấp CEFR đã xác nhận, tên điều đã làm được, "Ngày ấy – bây giờ" (D36 b, c); trước đó 0.7 thêm W4d 15/11/2026: mục tiêu tuần, chuỗi tuần mềm (D34), thành tích v1; trước đó 0.6 thêm W4c2 15/11/2026: màn sau khi nộp, thử lại, "Bài kiểm tra"; trước đó 0.5 thêm Lộ trình mốc W4a 14/11/2026; 0.4 thêm §5.6 "Đếm buổi học")
+# Luật và dữ liệu nghiệp vụ · Bàn làm việc gia sư (bản 0.12 · Đợt 3 03/12/2026: thầy/cô hoặc phụ huynh đặt mục tiêu tuần, áp ngay tuần này (PRD D40); trước đó 0.11 · L2 26/11/2026: "Đang học" tự chạy theo bài con nộp (§5.1); trước đó 0.9 thêm E1 21/11/2026: gia sư AI tiếng Anh, nút "Hỏi" trong bài luyện Studio, luật G1–G9; trước đó 0.8 thêm W4e 16/11/2026: con thấy tên cấp CEFR đã xác nhận, tên điều đã làm được, "Ngày ấy – bây giờ" (D36 b, c); trước đó 0.7 thêm W4d 15/11/2026: mục tiêu tuần, chuỗi tuần mềm (D34), thành tích v1; trước đó 0.6 thêm W4c2 15/11/2026: màn sau khi nộp, thử lại, "Bài kiểm tra"; trước đó 0.5 thêm Lộ trình mốc W4a 14/11/2026; 0.4 thêm §5.6 "Đếm buổi học")
 
 Trạng thái: **0.3 — phụ huynh duyệt 08/11** (D-W1…D-W8 + 8 điểm rà soát R1–R8, mục 14). Đổi sau này = bản 0.5 có ghi lý do. **Bản 0.4 (14/11/2026):** thêm §5.6 "Đếm buổi học" (UX vòng 3A) và dòng "thống kê buổi học dẫn xuất" ở tầng C và §7; phụ huynh xem lại luật đếm trên bản thử. Viết trước spec `docs/superpowers/specs/2026-11-08-tutor-workdesk-design.md` để chốt phần khó đổi về sau (dữ liệu, phiên bản, cách tính, trạng thái, quyền) trước khi code.
 Nguồn: bản bấm thử + trang luồng (07/11), `TUTOR_WORKDESK_REVIEW_2026-11-07.md`, `AI_QUALITY_PLAN_2026-11-07.md`, câu trả lời thay gia sư của phụ huynh (08/11, mục 12), hiện trạng code đến migration `0024`.
@@ -19,7 +19,7 @@ Ký hiệu: ✅ đã chốt (ghi ngày) · ❓ cần phụ huynh quyết · 🕓
 | Hạn nộp, nộp muộn | **Có, nhẹ** | Ngày lịch Việt Nam; muộn không trừ điểm, chỉ ghi |
 | AI trong app | **Có** | Chỉ soạn nháp; 3 lớp (mục 9) |
 | Lớp/đợt (cohort), ghi danh | **Không** | Một gia đình, 2 em, mỗi em có giáo trình riêng |
-| Chuỗi tuần mềm (các tuần liền đạt mục tiêu tuần; W4d, PRD D34) | **Có** | Chỉ tính bài đã nộp; lỡ một tuần thì tính lại, không phạt; không tuần nghỉ; chỉ thầy/cô của em đồng ý mục tiêu |
+| Chuỗi tuần mềm (các tuần liền đạt mục tiêu tuần; W4d, PRD D34) | **Có** | Chỉ tính bài đã nộp; lỡ một tuần thì tính lại, không phạt; không tuần nghỉ; chỉ thầy/cô của em đồng ý đề xuất của con (áp từ tuần sau); thầy/cô hoặc phụ huynh **đặt** mục tiêu áp ngay tuần này (D40, bản 0.12) |
 | Chuỗi theo ngày, bảng xếp hạng, so sánh hai em | **Không** | Cấm (CLAUDE.md) |
 | Chứng chỉ | **Không** | Kết quả thi ngoài (KET, PET…) chỉ là mốc, đã có `external_results` |
 | Video, theo dõi xem video | **Không** | |
@@ -293,6 +293,9 @@ Cách ③ chỉ ghi **điểm theo phần** nếu trang kết quả không ghi c
 
 ## 10. Ngân sách
 Trần $10/tháng (đã có). Gia sư dành **~30 phút/tuần/em** ✅ 08/11 → đủ cho: chuẩn bị buổi (~5'), ghi buổi (~1'/buổi), xem kết quả và duyệt nháp (~15'), phần tháng chia đều.
+
+### Mục tiêu của một tuần (bản 0.12, D40)
+Ba cách có mục tiêu: con đề xuất → thầy/cô **đồng ý** hoặc **điều chỉnh** (áp từ thứ Hai tuần sau); thầy/cô hoặc phụ huynh **đặt** (áp từ thứ Hai tuần này; nếu con đang có đề xuất chờ thì trả lời luôn đề xuất đó). Mục tiêu của tuần W = quyết định **mới nhất** (theo lúc ghi) có ngày áp ≤ W. Sổ mục tiêu chỉ thêm; đổi = thêm dòng mới. **Đã đạt thì giữ:** người lớn nâng số trong tuần con đã đạt thì số mới áp từ thứ Hai tuần sau (máy chủ quyết theo cùng luật "đạt" của TypeScript). Con chỉ thấy một dòng trung tính, không biết ai đặt.
 
 ### Quy tắc đếm bài vào mục tiêu tuần (W4d, bản 0.7)
 Một **bài** là một việc đã nộp: một bước trên app, hoặc một bài giao link / PDF. Bài giao link / PDF chỉ tính vào **một tuần**: tuần của lần nộp **sớm nhất** trong các lần nộp của nó. Với ảnh / PDF người lớn nộp thay vào thứ Hai–thứ Ba, người lớn chọn "Tuần này" hoặc "Tuần trước" (máy chủ kiểm); không tính bài link người lớn nộp thay, bài ghi trong buổi, bài nạp, lần thử lại câu, lượt mở app. Thành tích "Bài đầu tiên" chỉ từ bài con tự nộp.

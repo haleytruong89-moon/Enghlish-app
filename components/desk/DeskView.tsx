@@ -71,7 +71,8 @@ export function DeskView({ shell, learner, data, todayIso }: { shell: ShellData;
           learnerId={id}
           alias={learner.alias}
           canDecide={shell.role === "tutor"}
-          view={{ goal: data.goal.goal, count: data.goal.count, streak: data.goal.streak, upcoming: data.goal.upcoming, pending: data.goal.pending, nextMonday: data.goal.nextMonday }}
+          canSet
+          view={{ goal: data.goal.goal, count: data.goal.count, streak: data.goal.streak, upcoming: data.goal.upcoming, pending: data.goal.pending, nextMonday: data.goal.nextMonday, week: data.goal.week }}
         />
       ) : null}
       {parent && data.roadmap?.recentTitle ? (

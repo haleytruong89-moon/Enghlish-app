@@ -3,7 +3,7 @@
  * (the database's), so a wrong device clock cannot move a week or a streak.
  */
 import { achievementsFor, type AchievementFacts, type AchievementItem, type FlagInfo, type UnitEvent, type UnitInfo } from "./achievements";
-import { firstGoalWeek, goalForWeek, pendingProposal, recentRange, upcomingGoal, type GoalRange, type GoalRow } from "./goal";
+import { firstGoalWeek, goalForWeek, goalSourceForWeek, pendingProposal, recentRange, upcomingGoal, type GoalRange, type GoalRow, type UpcomingKind } from "./goal";
 import { countsByWeek, currentStreak, weekHistory, type WorkWeek } from "./streak";
 import { dayVn, weekRangeLabel, weekStartVn, type IsoDate } from "./week";
 
@@ -35,7 +35,9 @@ export type WeekView = {
   streak: number;
   pending: { id: string; pieces: number } | null;
   /** An agreed goal that starts next Monday and differs from this week's. */
-  upcoming: { pieces: number; from: IsoDate; kind: "accept" | "adjust" } | null;
+  upcoming: { pieces: number; from: IsoDate; kind: UpcomingKind } | null;
+  /** This week's goal was set by an adult FOR this week (Đợt 3): the child gets one neutral line, never who set it. */
+  setThisWeek: boolean;
   range: GoalRange;
   suggestion: { low: number; high: number } | null;
   /** Monday the next decision would start. */
@@ -61,6 +63,7 @@ export function buildWeekView(f: WeekFacts): WeekView {
     streak: currentStreak(f.goals, counts, week),
     pending: pending && pending.pieces !== null ? { id: pending.id, pieces: pending.pieces } : null,
     upcoming: upcomingGoal(f.goals, week),
+    setThisWeek: (() => { const src = goalSourceForWeek(f.goals, week); return src !== null && src.kind === "set" && src.appliesFrom === week; })(),
     range: f.range,
     suggestion: recentRange(counts, week, firstWork),
     nextMonday: weekStartVn(next),

@@ -458,3 +458,9 @@ Khác với kế hoạch: câu giới thiệu "Mỗi điều là một việc {t
 - `familyCopy` (chỉ người lớn): "Cả nhà", các mục Tuần này / 7 ngày qua / Kết quả · 4 tuần / Đang chờ ("Chờ con", "Chờ thầy/cô"). Được dùng chữ "qua hạn" vì chỉ người lớn thấy. **Không** có chữ so sánh hai con ("hơn", "xếp hạng", "so với …").
 - `shellCopy.family` "Cả nhà"; `shellCopy.quick.gradeParent` "Bài chờ thầy/cô chấm" (nút của phụ huynh, không đỏ).
 - `familyCopy.glossary`: 4 chữ của Tiến bộ giải thích cho phụ huynh, trong mục gập "Các chữ trên trang này nghĩa là gì?".
+
+## Mục tiêu tuần người lớn đặt · Đợt 3 (03/12/2026)
+- `goalDeskCopy.setOpen` "Đặt mục tiêu tuần" / `setChange` "Đổi mục tiêu"; nút lưu luôn ghi số và thời điểm: `setSave(n)` "Áp dụng n bài/tuần từ tuần này"; `setNote(dd/mm)` nói rõ áp ngay từ thứ Hai tuần này và con vẫn đề xuất đổi được; `setAnswers(n)` khi con đang có đề xuất chờ.
+- `parentWaiting` không còn "Phụ huynh chỉ xem": bố mẹ đặt được mục tiêu, nhưng vẫn không đồng ý / điều chỉnh đề xuất của con.
+- `familyCopy.week.set` "Đặt mục tiêu tuần →" trên thẻ Cả nhà khi con chưa có mục tiêu.
+

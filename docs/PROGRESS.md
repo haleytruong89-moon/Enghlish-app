@@ -2497,3 +2497,21 @@ Sau rà soát: bài giao hôm nay mà hạn ghi lùi về trước (ghi bài cô
 Số trên thẻ dùng lại số đã có: mục tiêu tuần (W4d), Tiến bộ › Tổng quan (4 tuần), tab Bài tập. "7 ngày qua" là đọc mới (chỉ đọc): bài trên app con tự làm (`attempts.provenance` in_app / pasted) + ảnh bài giấy / bài link con tự nộp (`submissions.submitted_by_role = 'student'`); người lớn nộp thay không tính. Phần nào không đọc được thì ghi "Chưa đọc được", không hiện số 0.
 
 **Cách thử trên preview:** đăng nhập tài khoản phụ huynh thử → trang đầu là "Cả nhà" với hai thẻ An (thử) và Nguyên (thử). Bấm "Mở trang của An (thử) →" → Hôm nay của An; bấm "← Cả nhà" quay lại. Cột trái: nút "Bài chờ thầy/cô chấm" không đỏ. Mở Tiến bộ → mục gập giải thích các chữ.
+
+## Đợt 3 sau audit màn con + bố mẹ: mục tiêu tuần người lớn đặt sẵn (03/12/2026)
+
+**CÓ SQL: `db/migrations/0048_goal_set_now.sql`** (chỉ thêm; cần 0035). Không AI. Theo D2 (01/12): người lớn đặt sẵn, áp ngay. Ghi vào PRD **D40**, DOMAIN bản 0.12.
+
+| Điều | Sau sửa |
+|---|---|
+| Ai đặt | **Thầy/cô của em hoặc phụ huynh**, ở hộp "Mục tiêu tuần" trên Hôm nay của con (nút "Đặt mục tiêu tuần" / "Đổi mục tiêu"), hoặc từ thẻ Cả nhà ("Đặt mục tiêu tuần →"). |
+| Áp từ khi nào | **Ngay tuần này** (từ thứ Hai, giờ Việt Nam). Bài con đã nộp từ thứ Hai tuần này được tính luôn. |
+| Đề xuất của con | Con vẫn đề xuất đổi được. Thầy/cô đồng ý → áp từ tuần sau như cũ. Người lớn đặt khi con đang có đề xuất chờ → đề xuất đó được trả lời luôn. Phụ huynh vẫn không bấm "Đồng ý / Điều chỉnh" đề xuất (chỉ đặt). |
+| Đổi nhiều lần | Lần đặt mới nhất thắng (kể cả khi thầy/cô đã đồng ý một số "từ tuần sau": ô đặt báo trước "… sẽ được thay bằng số này"). Sổ chỉ thêm, không xóa dòng cũ. |
+| Đã đạt thì giữ (phụ huynh chọn 03/12) | Tuần này con đã đạt mà người lớn nâng số → số mới áp từ thứ Hai tuần sau; tuần đã đạt, chuỗi và thành tích giữ nguyên. Hạ số thì áp ngay. |
+| Màn của con (phụ huynh chọn 03/12) | Một dòng trung tính "Mục tiêu tuần này: n bài/tuần (từ thứ Hai dd/mm)", không nói ai đặt. Câu luật trên trang Đặt mục tiêu của con sửa lại cho đúng cả hai đường. |
+
+**Quay lại khi hỏng:** nếu phải "Promote" bản code cũ trên Vercel sau khi đã có dòng mục tiêu do người lớn đặt, bản cũ không đọc được loại dòng mới nên hộp Mục tiêu tuần, thẻ tuần, chuỗi và thành tích tạm hiện "chưa mở" (không mất dữ liệu). Đưa lại bản mới là hiện lại. Không có bước SQL "down".
+
+**Việc phụ huynh làm sau khi gộp:** áp `0048` (workflow "Apply database migrations" hoặc SQL Editor), rồi mở Cả nhà → "Đặt mục tiêu tuần →" của An → 3 → "Áp dụng 3 bài/tuần từ tuần này"; làm tương tự cho Nguyên (D2: An 3, Nguyên 3). Chưa áp `0048` thì nút báo "Chức năng này chưa mở", không lỗi; phần còn lại chạy như cũ.
+

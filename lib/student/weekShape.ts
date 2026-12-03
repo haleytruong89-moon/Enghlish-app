@@ -11,11 +11,11 @@ const ts = z.string().min(10);
 
 const goal = z.strictObject({
   id: z.string(),
-  kind: z.enum(["propose", "accept", "adjust", "withdraw"]),
+  kind: z.enum(["propose", "accept", "adjust", "withdraw", "set"]),
   pieces: z.number().int().min(GOAL_LIMITS.min).max(GOAL_LIMITS.max).nullable(),
   applies_from: date.nullable(),
   responds_to: z.string().nullable(),
-  by_role: z.enum(["student", "tutor"]),
+  by_role: z.enum(["student", "tutor", "parent"]),
   created_at: ts,
 });
 
