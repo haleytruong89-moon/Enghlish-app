@@ -26,3 +26,11 @@ export function formatDay(iso: string): string {
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   return `${weekdayNames[d.getUTCDay()]} ${m[3]}/${m[2]}`;
 }
+
+/** "14:35" for a timestamp, in Asia/Ho_Chi_Minh. Unparseable → "". */
+export function formatClock(iso: string): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return "";
+  const d = new Date(t + VN_OFFSET_MS);
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}

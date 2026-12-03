@@ -3,7 +3,7 @@ import { SectionTabs } from "@/components/shell/SectionTabs";
 import { levelCopy, resultsCopy, targetsPage, weakPage } from "@/lib/copy/vi";
 import { progressTabs } from "@/lib/shell/tabs";
 
-export type ProgressTab = "overview" | "unit" | "tag" | "levels";
+export type ProgressTab = "overview" | "activity" | "unit" | "tag" | "levels";
 export type LevelsSub = "levels" | "weak" | "targets";
 const SUB: readonly { key: LevelsSub; label: string }[] = [
   { key: "levels", label: levelCopy.link },

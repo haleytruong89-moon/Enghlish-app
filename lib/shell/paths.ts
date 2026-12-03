@@ -20,6 +20,7 @@ const same = (path: (to: string) => string) => ({ switchTo: path });
 /** Hướng B (26/11): every adult page lights one of the six sections (spec "Đường dẫn"); no page was removed. */
 const RULES: readonly Rule[] = [
   { re: /^\/$/, section: "desk", child: null, screen: S.home },
+  { re: /^\/week$/, section: "desk", child: null, screen: S.week },
   // Tiến bộ › Cấp và kỹ năng (Hồ sơ cấp, Mục cần chú ý, Kỹ năng đang theo dõi)
   { re: lp("/levels/baseline"), section: "progress", child: null, screen: S.baseline, ...same((to) => `${L(to)}/levels`) },
   { re: lp("/levels/adjust"), section: "progress", child: null, screen: S.adjust, ...same((to) => `${L(to)}/levels`) },
@@ -55,6 +56,7 @@ const RULES: readonly Rule[] = [
   { re: lp("/revisions/[^/]+"), section: "work", child: null, screen: S.revisionOne, ...same((to) => `${L(to)}/revisions`) },
   // Tiến bộ
   { re: lp("/progress"), section: "progress", child: null, screen: S.progress },
+  { re: lp("/activity"), section: "progress", child: null, screen: S.activity, ...same((to) => `${L(to)}/activity`) },
   { re: lp("/knowledge(/.*)?"), section: "progress", child: null, screen: S.knowledgeMap, ...same((to) => `${L(to)}/knowledge`) },
   // Kế hoạch
   { re: lp("/curricula(/[^/]+)?"), section: "plan", child: null, screen: curriculumCopy.screenLabel },

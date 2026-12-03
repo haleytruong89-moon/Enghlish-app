@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+import { activityCopy, weeklySummaryCopy } from "@/lib/copy/vi";
+import { LEARNER_IDS, loginAs } from "./helpers";
+
+// Đợt 4 (audit 01/12, PL2 + PL3): "Hoạt động" of one child (a tab of Tiến bộ) and "Tổng kết tuần" with a copy button. Adults only.
+test.describe("activity and week summary", () => {
+  test("the parent opens Tổng kết tuần from Cả nhà: one block per child and a copy button; Hoạt động from a card", async ({ page }) => {
+    await loginAs(page, "parent");
+    await page.getByTestId("family-week-link").click();
+    await expect(page.getByRole("heading", { level: 1, name: weeklySummaryCopy.title })).toBeVisible();
+    await expect(page.getByTestId(`week-block-${LEARNER_IDS.an}`)).toBeVisible();
+    await expect(page.getByTestId(`week-block-${LEARNER_IDS.nguyen}`)).toBeVisible();
+    await expect(page.getByTestId("week-copy")).toBeVisible();
+    await page.getByTestId("week-older").click();
+    await expect(page).toHaveURL(/\/week\?w=\d{4}-\d{2}-\d{2}$/);
+    await page.goto("/");
+    await page.getByTestId(`family-activity-${LEARNER_IDS.nguyen}`).click();
+    await expect(page.getByRole("heading", { level: 1, name: activityCopy.title("Nguyên (thử)") })).toBeVisible();
+    await expect(page.getByTestId("activity-totals")).toBeVisible();
+    await expect(page.getByTestId("activity-unavailable")).toHaveCount(0); // 0049 is applied in CI
+  });
+  test("a student gets 404 for both pages; a bad week is 404", async ({ page }) => {
+    await loginAs(page, "studentAn");
+    expect((await page.goto("/week"))?.status()).toBe(404);
+    expect((await page.goto(`/learners/${LEARNER_IDS.an}/activity`))?.status()).toBe(404);
+    await page.context().clearCookies();
+    await loginAs(page, "parent");
+    expect((await page.goto("/week?w=2026-02-30"))?.status()).toBe(404);
+    expect((await page.goto(`/learners/${LEARNER_IDS.an}/activity?to=nope`))?.status()).toBe(404);
+  });
+});

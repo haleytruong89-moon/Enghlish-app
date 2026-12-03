@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fallbackLabels, familyCopy as c, home, learnerWithTrack } from "@/lib/copy/vi";
+import { fallbackLabels, familyCopy as c, home, learnerWithTrack, weeklySummaryCopy } from "@/lib/copy/vi";
 import type { FamilyCard as Card } from "@/lib/family/card";
 import { safeColor, type LearnerSummary } from "@/lib/home/visible";
 import { formatDay } from "@/lib/review/format";
@@ -23,6 +23,7 @@ export function FamilyView({ entries, todayIso }: { entries: FamilyEntry[]; toda
         <h1 className="text-2xl font-bold" data-testid="desk-title">{c.title}</h1>
         <p className="mt-1 text-sm text-muted">{formatDay(todayIso)} · {home.parentSummary(entries.length)}</p>
         <p className="mt-1 max-w-3xl text-sm text-muted">{c.intro}</p>
+        <Link href="/week" data-testid="family-week-link" className="mt-1 inline-flex min-h-11 items-center font-semibold text-accent underline">{weeklySummaryCopy.link}</Link>
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {entries.map((e) => (
@@ -77,6 +78,9 @@ function FamilyCardView({ entry: { learner, card, tagLabels } }: { entry: Family
             </ol>
             <p className="mt-2 text-sm" data-testid="family-last-send">{card.lastSend === "never" ? c.activity.never : card.lastSend ? c.activity.last(card.lastSend.daysAgo) : c.activity.lastUnknown}</p>
             <p className="mt-1 text-xs text-muted">{c.activity.note}</p>
+            <p className="text-sm">
+              <Link href={`/learners/${id}/activity`} data-testid={`family-activity-${id}`} className="inline-flex min-h-11 items-center font-medium text-accent underline">{c.activity.more}</Link>
+            </p>
           </>
         ) : (
           <p className="mt-1 text-sm text-muted">{c.activity.unknown}</p>

@@ -2515,3 +2515,16 @@ Số trên thẻ dùng lại số đã có: mục tiêu tuần (W4d), Tiến b�
 
 **Việc phụ huynh làm sau khi gộp:** áp `0048` (workflow "Apply database migrations" hoặc SQL Editor), rồi mở Cả nhà → "Đặt mục tiêu tuần →" của An → 3 → "Áp dụng 3 bài/tuần từ tuần này"; làm tương tự cho Nguyên (D2: An 3, Nguyên 3). Chưa áp `0048` thì nút báo "Chức năng này chưa mở", không lỗi; phần còn lại chạy như cũ.
 
+## Đợt 4 sau audit màn con + bố mẹ: "Hoạt động" và "Tổng kết tuần" (03/12/2026)
+
+**CÓ SQL: `db/migrations/0049_activity_reads.sql`** (chỉ một hàm ĐỌC, không ghi gì; cần 0037). Không AI. Làm PL2 + PL3 của audit 01/12 (D5: trang trong app + nút sao chép, không email).
+
+| Mã | Sau sửa |
+|---|---|
+| PL2 | Tiến bộ có tab mới **Hoạt động** (`/learners/[id]/activity`): 14 ngày gần nhất, ngày mới nhất trước; mỗi dòng có giờ: con nộp bài (trên app / ảnh bài giấy / bài link; "làm lại", "bài đã gỡ"), người lớn nhập bài cho con, bài đã được xem / góp ý, bài đang làm dở (đã trả lời n/N câu — không bao giờ số câu đúng), buổi học được ghi (+ Unit, trừ ghi chú riêng tư). 4 ô tổng: bài con tự nộp, số ngày có học, bài được xem / góp ý, buổi học. "← 14 ngày trước" / "14 ngày sau →". Thẻ Cả nhà có "Xem hoạt động →". |
+| PL3 | Trang **Tổng kết tuần** (`/week`, cột trái nhóm Phụ huynh + liên kết ở Cả nhà): mỗi con một khung (không so sánh): bài đã nộp / mục tiêu (đạt?), số ngày có học /7, đúng ngay lần đầu (bài trên app trong tuần), mục cần luyện thêm, bài được xem / góp ý, buổi học, bài đang chờ chấm (hiện tại), Unit đang học. Nút **Sao chép** chép đúng các dòng đó thành chữ thường để dán Zalo; máy không cho sao chép thì hiện ô chữ để chọn tay. Xem được tuần này và 4 tuần trước. |
+
+Phần nào không đọc được ghi "chưa đọc được", không hiện 0. Chưa áp `0049`: tab Hoạt động chỉ hiện buổi học + một dòng báo; Tổng kết tuần thiếu "số ngày có học" và "bài được xem / góp ý" (ghi "chưa đọc được"), phần còn lại vẫn đúng.
+
+**Việc phụ huynh làm sau khi gộp:** áp `0049` (workflow "Apply database migrations").
+

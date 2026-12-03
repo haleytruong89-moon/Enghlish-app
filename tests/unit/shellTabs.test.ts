@@ -21,11 +21,11 @@ describe("Kế hoạch tabs", () => {
 });
 
 describe("Tiến bộ tabs", () => {
-  it("Tổng quan · Theo Unit · Mục kiến thức · Cấp và kỹ năng", () => {
+  it("Tổng quan · Hoạt động (Đợt 4) · Theo Unit · Mục kiến thức · Cấp và kỹ năng", () => {
     expect(progressTabs("L1").map((t) => [t.key, t.href])).toEqual([
-      ["overview", "/learners/L1/progress"], ["unit", "/learners/L1/progress?tab=unit"], ["tag", "/learners/L1/progress?tab=tag"], ["levels", "/learners/L1/levels"],
+      ["overview", "/learners/L1/progress"], ["activity", "/learners/L1/activity"], ["unit", "/learners/L1/progress?tab=unit"], ["tag", "/learners/L1/progress?tab=tag"], ["levels", "/learners/L1/levels"],
     ]);
-    expect(progressTabs("L1").map((t) => t.label)).toEqual(["Tổng quan", "Theo Unit", "Mục kiến thức", "Cấp và kỹ năng"]);
+    expect(progressTabs("L1").map((t) => t.label)).toEqual(["Tổng quan", "Hoạt động", "Theo Unit", "Mục kiến thức", "Cấp và kỹ năng"]);
   });
   it("Cấp và kỹ năng has a second row of its three pages", async () => {
     const { ProgressTabs } = await import("@/components/progress/ProgressTabs");
