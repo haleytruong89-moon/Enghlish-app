@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiSettingsCopy, purgePage, shellCopy } from "@/lib/copy/vi";
+import { aiSettingsCopy, purgePage, shellCopy, weeklySummaryCopy } from "@/lib/copy/vi";
 import { buildNav, QUICK_KEYS, SECTION_KEYS } from "@/lib/shell/nav";
 
 const NG = "b0000000-0000-4000-8000-000000000002";
@@ -54,20 +54,20 @@ describe("staff sidebar model (hướng B, 26/11)", () => {
     const all = hrefs(buildNav("parent", NG, F));
     for (const h of all) {
       expect(h, h).not.toContain(AN);
-      expect(h.includes(NG) || h.startsWith("/settings/ai") || h === "/", h).toBe(true);
+      expect(h.includes(NG) || h.startsWith("/settings/ai") || h === "/" || h === "/week", h).toBe(true);
     }
   });
 
   it("only the parent gets the 'Phụ huynh' group", () => {
     expect(buildNav("tutor", NG, F).parent).toEqual([]);
-    expect(buildNav("parent", NG, F).parent.map((x) => [x.key, x.label])).toEqual([["family", shellCopy.family], ["aiSettings", aiSettingsCopy.navLink], ["delete", purgePage.link]]);
+    expect(buildNav("parent", NG, F).parent.map((x) => [x.key, x.label])).toEqual([["family", shellCopy.family], ["week", weeklySummaryCopy.title], ["aiSettings", aiSettingsCopy.navLink], ["delete", purgePage.link]]);
   });
   it("Đợt 2: a parent with no child picked is on 'Cả nhà'; the grade button is calm for a parent", () => {
     const none = buildNav("parent", null, F);
     expect(none.sections.map((x) => x.key)).toEqual(["desk"]); // no dead child sections on Cả nhà
     expect(none.sections.find((x) => x.key === "desk")).toMatchObject({ label: shellCopy.family, href: "/" });
     expect(buildNav("tutor", null, F).sections).toHaveLength(SECTION_KEYS.length);
-    expect(none.parent.map((x) => x.key)).toEqual(["aiSettings"]);
+    expect(none.parent.map((x) => x.key)).toEqual(["week", "aiSettings"]);
     expect(buildNav("tutor", null, F).sections.find((x) => x.key === "desk")?.label).toBe(shellCopy.sections.desk);
     expect(buildNav("parent", NG, F).quick.find((q) => q.key === "grade")).toMatchObject({ label: shellCopy.quick.gradeParent, calm: true });
     expect(buildNav("tutor", NG, F).quick.find((q) => q.key === "grade")).toMatchObject({ label: shellCopy.quick.grade });

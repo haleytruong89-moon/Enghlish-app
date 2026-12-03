@@ -464,3 +464,7 @@ Khác với kế hoạch: câu giới thiệu "Mỗi điều là một việc {t
 - `parentWaiting` không còn "Phụ huynh chỉ xem": bố mẹ đặt được mục tiêu, nhưng vẫn không đồng ý / điều chỉnh đề xuất của con.
 - `familyCopy.week.set` "Đặt mục tiêu tuần →" trên thẻ Cả nhà khi con chưa có mục tiêu.
 
+## Hoạt động + Tổng kết tuần · Đợt 4 (03/12/2026)
+- `activityCopy` (chỉ người lớn): tab "Hoạt động"; mỗi dòng bắt đầu bằng việc ("Con nộp «…»", "Người lớn nhập «…» cho con", "«…» đã được xem / góp ý", "Đang làm dở «…» · đã trả lời n/N câu", "Buổi học được ghi"). Bản nháp chỉ nói số câu đã trả lời, không bao giờ số câu đúng.
+- `weeklySummaryCopy`: "Tổng kết tuần", mỗi dòng "Nhãn: giá trị" để dán Zalo đọc được; phần không đọc được ghi "…: chưa đọc được". Không chữ so sánh hai con.
+

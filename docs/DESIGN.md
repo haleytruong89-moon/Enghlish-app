@@ -777,3 +777,11 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - TS: `GoalKind` thêm `set`, `byRole` thêm `parent`; `goalForWeek` không đổi (quyết định mới nhất có `appliesFrom ≤ W`); `goalSourceForWeek`; `upcomingGoal` lấy nguồn của mục tiêu tuần sau (accept / adjust / set chưa bắt đầu, khác tuần này); `WeekView.setThisWeek` → dòng trung tính trên `WeekCard` của con.
 - Route `POST /api/learners/[id]/goals` (`handleSetGoal`; body chỉ `{ pieces, client_id }`). `GoalBox` có "Đặt mục tiêu tuần" / "Đổi mục tiêu" cho thầy/cô và phụ huynh (`canSet`); thẻ Cả nhà có "Đặt mục tiêu tuần →" khi chưa có mục tiêu.
 
+### 19.46. Hoạt động + Tổng kết tuần · Đợt 4 (`0049`)
+
+- `0049_activity_reads.sql`: `eng_activity_of(p_learner, p_from, p_to)` (service_role, sau requireAccess, chỉ đọc; 1–63 ngày VN): `done` = các dòng của `eng_student_done` (danh sách "Đã làm" của con, 0037) + các lần nộp bài giấy / link đã bị nộp lại sau (`replaced`), có lúc nộp hoặc lúc người lớn xem lần đầu trong khoảng; `drafts` = `working_drafts` chưa có lần nộp, bước không bị gỡ, lưu trong khoảng (số câu đã trả lời / số câu).
+- `lib/activity/{shape,load,timeline}.ts`: `buildTimeline(facts, lessonDays, from, to)` → ngày (mới trước) + sự kiện + tổng (null = không đọc được). Bài người lớn nhập (`offline`) hiện nhưng không tính là bài con tự nộp; bản nháp rỗng không tính; buổi học dùng `sessionDays` (U18), ghi chú riêng tư không hiện Unit.
+- `lib/weekly/{summary,text}.ts`: `buildWeekSummary` dùng `weekResult` (mục tiêu tuần W4d/D40), `byTag` + `RESULT_RULES` (mục yếu nhất như Tiến bộ), tally lần đầu của bài trên app nộp trong tuần, `sessionDays`, `loadNeedCount` (hiện tại). `summaryLines` / `weekText` là chữ của trang và của nút Sao chép (`components/weekly/CopyText.tsx`).
+- "Ngày có học" = ngày có bài con tự nộp, bản nháp, hoặc buổi học được tính (phụ huynh chọn 03/12); "được xem / góp ý" không tính bài người lớn tự nhập. Mỗi khung con có nút sao chép riêng; "Sao chép cả nhà" chỉ cho phụ huynh có từ 2 con.
+- Đường dẫn: `/learners/[id]/activity` (tab "Hoạt động" của Tiến bộ, quyền `tutorwork:read` như Hôm nay); `/week?w=<thứ Hai>` (người lớn; mỗi con cổng `tutorwork:read` + `goals:read`; tuần này và 4 tuần trước; sai → 404). Nhóm Phụ huynh có "Tổng kết tuần".
+

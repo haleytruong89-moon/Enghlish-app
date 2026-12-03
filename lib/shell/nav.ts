@@ -2,7 +2,7 @@
  * The staff sidebar as data (pure, unit-tested). Hướng B (26/11, docs/superpowers/specs/2026-11-26-ia-huong-b-design.md): three quick
  * buttons for the daily work, five sections, then Hồ sơ học sinh. No track branching: the same model for every child.
  */
-import { aiSettingsCopy, profilePage, purgePage, readingPage, shellCopy, tutorAsksCopy } from "@/lib/copy/vi";
+import { aiSettingsCopy, profilePage, purgePage, readingPage, shellCopy, tutorAsksCopy, weeklySummaryCopy } from "@/lib/copy/vi";
 
 export const SECTION_KEYS = ["desk", "work", "sessions", "progress", "plan", "profile"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
@@ -74,6 +74,7 @@ export function buildNav(role: NavRole, learnerId: string | null, flags: NavFlag
     role === "parent"
       ? [
           ...(learnerId ? [{ key: "family", label: shellCopy.family, href: "/" }] : []),
+          { key: "week", label: weeklySummaryCopy.title, href: "/week" },
           { key: "aiSettings", label: aiSettingsCopy.navLink, href: `/settings/ai${learnerId ? learnerQuery(learnerId) : ""}` },
           ...(learnerId ? [{ key: "delete", label: purgePage.link, href: `${L(learnerId)}/delete` }] : []),
         ]
