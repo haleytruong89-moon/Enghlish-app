@@ -12,7 +12,8 @@ function line(e: ActivityEvent): string {
   switch (e.kind) {
     case "sent": {
       const base = e.offline ? c.sentOffline(title, c.work(e.work)) : c.sent(title, c.work(e.work));
-      const tags = [!e.first ? c.sentAgain : null, e.retracted ? c.retracted : null].filter(Boolean);
+      // a revision is never the first attempt: "bài sửa" already says it
+      const tags = [!e.first && e.work !== "revision" ? c.sentAgain : null, e.replaced ? c.replaced : null, e.retracted ? c.retracted : null].filter(Boolean);
       return tags.length ? `${base} · ${tags.join(" · ")}` : base;
     }
     case "seen":
@@ -26,7 +27,7 @@ function line(e: ActivityEvent): string {
 
 /** Đợt 4 (PL2): one child's activity, newest day first. Presentational; the page reads after the gate of that child. */
 export function ActivityView({ days, totals, span, rangeLabel, olderHref, newerHref, unavailable }: {
-  days: ActivityDay[]; totals: Totals; span: number; rangeLabel: string; olderHref: string; newerHref: string | null; unavailable: boolean;
+  days: ActivityDay[]; totals: Totals; span: number; rangeLabel: string; olderHref: string | null; newerHref: string | null; unavailable: boolean;
 }) {
   const num = (v: number | null, f: (n: number) => string) => (v === null ? `${c.totals.unknown}` : f(v));
   return (
@@ -34,7 +35,7 @@ export function ActivityView({ days, totals, span, rangeLabel, olderHref, newerH
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-lg font-semibold" data-testid="activity-range">{rangeLabel}</p>
         <nav aria-label={c.rangeNav} className="flex gap-3 text-sm">
-          <Link href={olderHref} data-testid="activity-older" className="inline-flex min-h-11 items-center font-medium text-accent underline">{c.older}</Link>
+          {olderHref ? <Link href={olderHref} data-testid="activity-older" className="inline-flex min-h-11 items-center font-medium text-accent underline">{c.older}</Link> : null}
           {newerHref ? <Link href={newerHref} data-testid="activity-newer" className="inline-flex min-h-11 items-center font-medium text-accent underline">{c.newer}</Link> : null}
         </nav>
       </div>

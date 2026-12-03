@@ -9,7 +9,7 @@ import { WeekSummaryView } from "@/components/weekly/WeekSummaryView";
 
 describe("Hoạt động view (Đợt 4, PL2)", () => {
   const days = [{ day: "2026-12-02", events: [
-    { kind: "sent" as const, at: "2026-12-02T03:05:00Z", title: "Unit 5", work: "app", offline: false, first: false, retracted: false },
+    { kind: "sent" as const, at: "2026-12-02T03:05:00Z", title: "Unit 5", work: "app", offline: false, first: false, retracted: false, replaced: false },
     { kind: "draft" as const, at: "2026-12-02T02:00:00Z", title: null, filled: 4, total: 10 },
     { kind: "session" as const, at: null, sessions: 1, units: ["U5"], parentOnly: false },
   ] }];
@@ -32,11 +32,14 @@ describe("Hoạt động view (Đợt 4, PL2)", () => {
 
 describe("Tổng kết tuần view", () => {
   it("one block per child, the same lines, no ranking", () => {
-    const h = renderToStaticMarkup(createElement(WeekSummaryView, { range: "Tuần 30/11 – 06/12", running: true, blocks: [{ id: "a", heading: "An · Track A", color: null, lines: ["L1"] }, { id: "n", heading: "Nguyên · Track B", color: "#123456", lines: ["L2"] }], text: "T", olderHref: "/week?w=2026-11-23", newerHref: null }));
+    const h = renderToStaticMarkup(createElement(WeekSummaryView, { range: "Tuần 30/11 – 06/12", running: true, blocks: [{ id: "a", alias: "An", heading: "An · Track A", color: null, lines: ["L1"], text: "TA" }, { id: "n", alias: "Nguyên", heading: "Nguyên · Track B", color: "#123456", lines: ["L2"], text: "TN" }], allText: "T", olderHref: "/week?w=2026-11-23", newerHref: null }));
     expect(h).toContain('data-testid="week-block-a"');
     expect(h).toContain('data-testid="week-block-n"');
     expect(h).toContain("• L1");
     expect(h).toContain('data-testid="week-running"');
+    expect(h).toContain('data-testid="week-a-copy"');
+    expect(h).toContain('data-testid="week-n-copy"');
+    expect(h).toContain('data-testid="week-all-copy"');
     expect(h.toLowerCase()).not.toMatch(/xếp hạng|hạng \d/);
   });
 });

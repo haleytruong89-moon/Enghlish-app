@@ -13,6 +13,7 @@ const doneSchema = z.object({
   offline: z.boolean().nullable(),
   seen_at: ts.nullable(),
   retracted: z.boolean().nullable(),
+  replaced: z.boolean().nullable().optional(),
 });
 const draftSchema = z.object({
   activity_id: z.string(),
@@ -35,6 +36,8 @@ export type DoneRow = {
   offline: boolean;
   seenAt: string | null;
   retracted: boolean;
+  /** A paper / link send that a later send replaced (still a send on its own day). */
+  replaced: boolean;
 };
 export type DraftRow = { activityId: string; title: string | null; savedAt: string; hasText: boolean; total: number; filled: number };
 export type ActivityFacts = { done: DoneRow[]; drafts: DraftRow[] };
@@ -47,7 +50,7 @@ export function parseActivityFacts(raw: unknown): ActivityFacts | null {
     const p = doneSchema.safeParse(x);
     if (!p.success) return [];
     const d = p.data;
-    return [{ src: d.src, ref: d.ref, title: d.title, kind: d.kind, submittedAt: d.submitted_at, first: d.first ?? false, offline: d.offline ?? false, seenAt: d.seen_at, retracted: d.retracted ?? false }];
+    return [{ src: d.src, ref: d.ref, title: d.title, kind: d.kind, submittedAt: d.submitted_at, first: d.first ?? false, offline: d.offline ?? false, seenAt: d.seen_at, retracted: d.retracted ?? false, replaced: d.replaced ?? false }];
   });
   const drafts = r.drafts.flatMap((x): DraftRow[] => {
     const p = draftSchema.safeParse(x);

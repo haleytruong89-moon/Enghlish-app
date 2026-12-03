@@ -18,9 +18,9 @@ const lesson = (date: string, sessions = 1) => ({ date, sessions }) as SessionDa
 describe("week summary (Đợt 4, PL3)", () => {
   const activity: ActivityFacts = {
     done: [
-      { src: "attempt", ref: "1", title: "a", kind: "app", submittedAt: "2026-11-30T03:00:00Z", first: true, offline: false, seenAt: "2026-12-01T03:00:00Z", retracted: false },
-      { src: "attempt", ref: "2", title: "b", kind: "app", submittedAt: "2026-12-02T03:00:00Z", first: true, offline: false, seenAt: null, retracted: false },
-      { src: "attempt", ref: "3", title: "c", kind: "app", submittedAt: "2026-12-03T03:00:00Z", first: true, offline: true, seenAt: null, retracted: false },
+      { src: "attempt", ref: "1", title: "a", kind: "app", submittedAt: "2026-11-30T03:00:00Z", first: true, offline: false, seenAt: "2026-12-01T03:00:00Z", retracted: false, replaced: false },
+      { src: "attempt", ref: "2", title: "b", kind: "app", submittedAt: "2026-12-02T03:00:00Z", first: true, offline: false, seenAt: null, retracted: false, replaced: false },
+      { src: "attempt", ref: "3", title: "c", kind: "app", submittedAt: "2026-12-03T03:00:00Z", first: true, offline: true, seenAt: "2026-12-03T04:00:00Z", retracted: false, replaced: false },
     ],
     drafts: [{ activityId: "d", title: "d", savedAt: "2026-12-04T03:00:00Z", hasText: false, total: 5, filled: 2 }],
   };
@@ -35,10 +35,10 @@ describe("week summary (Đợt 4, PL3)", () => {
   });
   it("counts the week only (VN days), with the goal rule of the app", () => {
     expect(s.goal).toEqual({ count: 3, goal: 3, met: true });
-    expect(s.activeDays).toBe(3); // 30/11, 02/12 sends + 04/12 draft; the adult's entry on 03/12 is not the child's
+    expect(s.activeDays).toBe(5); // 30/11, 02/12 sends + 04/12 draft + lessons 01/12, 03/12; the adult's entry on 03/12 is not a send of the child
     expect(s.firstTry).toEqual({ pct: 50, works: 2 });
     expect(s.weakest).toEqual({ key: "articles", pct: 25 });
-    expect(s.seen).toBe(1);
+    expect(s.seen).toBe(1); // the look at the adult's own entry is not counted
     expect(s.sessions).toBe(3);
   });
   it("lines: a label never shown as a code; unknown parts say so", () => {

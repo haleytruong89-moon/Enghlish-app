@@ -4,7 +4,7 @@ import { buildTimeline } from "@/lib/activity/timeline";
 import type { SessionDay } from "@/lib/sessions/types";
 
 const done = (o: Partial<ActivityFacts["done"][number]>): ActivityFacts["done"][number] => ({
-  src: "attempt", ref: Math.random().toString(36), title: "Unit 5 test", kind: "app", submittedAt: "2026-12-02T03:00:00Z", first: true, offline: false, seenAt: null, retracted: false, ...o,
+  src: "attempt", ref: Math.random().toString(36), title: "Unit 5 test", kind: "app", submittedAt: "2026-12-02T03:00:00Z", first: true, offline: false, seenAt: null, retracted: false, replaced: false, ...o,
 });
 const lesson = (date: string, o: Partial<SessionDay> = {}): SessionDay => ({
   date, sessions: 1, regular: true, makeup: false, makeupFor: [], sameDay: false, units: [{ code: "U5", title: null }], authors: ["tutor"], parentOnly: false, privateOnly: false, ...o,
@@ -29,8 +29,13 @@ describe("activity timeline (Đợt 4, PL2)", () => {
     expect(t.days[0]!.events.map((e) => e.kind)).toEqual(["draft", "seen", "session"]);
     expect(t.days[1]!.events.map((e) => e.kind)).toEqual(["sent", "sent", "sent"]);
   });
-  it("totals: the child's own sends, active days (sends + real drafts), looks, lessons as Buổi học counts them", () => {
-    expect(t.totals).toEqual({ sent: 2, activeDays: 2, seen: 2, drafts: 1, sessions: 3 });
+  it("totals: the child's own sends, active days (sends + real drafts + counted lessons), looks, lessons as Buổi học counts them", () => {
+    expect(t.totals).toEqual({ sent: 2, activeDays: 3, seen: 2, drafts: 1, sessions: 3 });
+  });
+  it("a look at work an adult entered is not counted; a replaced send stays on its own day", () => {
+    const x = buildTimeline({ done: [done({ offline: true, seenAt: "2026-12-02T04:00:00Z" }), done({ replaced: true, src: "submission", kind: "paper", submittedAt: "2026-11-30T03:00:00Z" })], drafts: [] }, [], "2026-11-20", "2026-12-03");
+    expect(x.totals).toMatchObject({ seen: 0, sent: 1, activeDays: 1 });
+    expect(x.days.find((d) => d.day === "2026-11-30")!.events[0]).toMatchObject({ kind: "sent", replaced: true });
   });
   it("an empty draft is not work in progress; a private lesson never shows its Units", () => {
     expect(t.days[0]!.events.some((e) => e.kind === "draft" && e.title === "Empty")).toBe(false);
@@ -41,6 +46,7 @@ describe("activity timeline (Đợt 4, PL2)", () => {
     const u = buildTimeline(null, [lesson("2026-12-01")], "2026-11-20", "2026-12-03");
     expect(u.days.map((d) => d.day)).toEqual(["2026-12-01"]);
     expect(u.totals).toEqual({ sent: null, activeDays: null, seen: null, drafts: null, sessions: 1 });
+    expect(buildTimeline({ done: [], drafts: [] }, null, "2026-11-20", "2026-12-03").totals.activeDays).toBeNull(); // lessons unreadable → days unknown
     expect(buildTimeline(null, null, "2026-11-20", "2026-12-03").totals.sessions).toBeNull();
   });
   it("the parser drops a bad row and never guesses", () => {

@@ -78,13 +78,13 @@ function FamilyCardView({ entry: { learner, card, tagLabels } }: { entry: Family
             </ol>
             <p className="mt-2 text-sm" data-testid="family-last-send">{card.lastSend === "never" ? c.activity.never : card.lastSend ? c.activity.last(card.lastSend.daysAgo) : c.activity.lastUnknown}</p>
             <p className="mt-1 text-xs text-muted">{c.activity.note}</p>
-            <p className="text-sm">
-              <Link href={`/learners/${id}/activity`} data-testid={`family-activity-${id}`} className="inline-flex min-h-11 items-center font-medium text-accent underline">{c.activity.more}</Link>
-            </p>
           </>
         ) : (
           <p className="mt-1 text-sm text-muted">{c.activity.unknown}</p>
         )}
+        <p className="text-sm">
+          <Link href={`/learners/${id}/activity`} data-testid={`family-activity-${id}`} className="inline-flex min-h-11 items-center font-medium text-accent underline">{c.activity.more}</Link>
+        </p>
       </div>
 
       <div className={BOX} data-testid="family-result">

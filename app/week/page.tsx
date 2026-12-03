@@ -34,7 +34,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
   if (raw !== null && !isOfferedWeek(raw, thisWeek, oldest)) notFound();
   const week = (raw ?? thisWeek) as IsoDate;
   const end = addDays(week, 6);
-  const blocks = await Promise.all(
+  const rows = await Promise.all(
     shell.learners.map(async (learner) => {
       // Both gates before any admin-client read of this child.
       await Promise.all([requireLearnerPage(learner.id, "tutorwork:read"), requireLearnerPage(learner.id, "goals:read")]);
@@ -48,10 +48,12 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
       ]);
       const labels = new Map(tags.map((t) => [t.key, t.label]));
       const summary = buildWeekSummary({ week, facts, activity, works: results?.works ?? null, sessions, need, unit: results?.main?.currentCode ?? null });
-      return { id: learner.id, heading: learnerWithTrack(learner.alias, learner.trackId), color: learner.color, lines: summaryLines(summary, (k) => labels.get(k) ?? null) };
+      return { id: learner.id, alias: learner.alias, heading: learnerWithTrack(learner.alias, learner.trackId), color: learner.color, lines: summaryLines(summary, (k) => labels.get(k) ?? null) };
     }),
   );
   const range = c.range(ddmm(week), ddmm(end));
+  // Each block copies only its own child; "cả nhà" only for a parent with two or more children (the family group).
+  const withText = rows.map((b) => ({ ...b, text: weekText(range, [b]) }));
   const older = addWeeks(week, -1);
   const newer = addWeeks(week, 1);
   return (
@@ -59,8 +61,8 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
       <WeekSummaryView
         range={range}
         running={week === thisWeek}
-        blocks={blocks}
-        text={weekText(range, blocks)}
+        blocks={withText}
+        allText={shell.role === "parent" && rows.length > 1 ? weekText(range, rows) : null}
         olderHref={older >= oldest ? `/week?w=${older}` : null}
         newerHref={week >= thisWeek ? null : newer === thisWeek ? "/week" : `/week?w=${newer}`}
       />

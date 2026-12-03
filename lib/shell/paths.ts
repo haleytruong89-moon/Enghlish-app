@@ -6,7 +6,7 @@
 import { appFeedback, curriculumCopy } from "@/lib/copy/vi";
 import { learnerQuery, SECTIONS, type SectionKey } from "./nav";
 
-export type ActiveKey = SectionKey | "aiSettings" | "delete" | "feedback";
+export type ActiveKey = SectionKey | "aiSettings" | "delete" | "feedback" | "week";
 export type Active = { section: ActiveKey | null; child: string | null; screen: string };
 
 const S = appFeedback.screens;
@@ -20,7 +20,7 @@ const same = (path: (to: string) => string) => ({ switchTo: path });
 /** Hướng B (26/11): every adult page lights one of the six sections (spec "Đường dẫn"); no page was removed. */
 const RULES: readonly Rule[] = [
   { re: /^\/$/, section: "desk", child: null, screen: S.home },
-  { re: /^\/week$/, section: "desk", child: null, screen: S.week },
+  { re: /^\/week$/, section: "week", child: null, screen: S.week },
   // Tiến bộ › Cấp và kỹ năng (Hồ sơ cấp, Mục cần chú ý, Kỹ năng đang theo dõi)
   { re: lp("/levels/baseline"), section: "progress", child: null, screen: S.baseline, ...same((to) => `${L(to)}/levels`) },
   { re: lp("/levels/adjust"), section: "progress", child: null, screen: S.adjust, ...same((to) => `${L(to)}/levels`) },
@@ -81,6 +81,8 @@ export function switchHref(pathname: string, to: string): string {
   if (a.section === "aiSettings") return `/settings/ai${learnerQuery(to)}`;
   // Switching child must never land on another child's delete screen: go to that child's desk instead.
   if (a.section === "delete") return `/${learnerQuery(to)}`;
+  // Tổng kết tuần is about every child: picking one child opens that child's Hôm nay.
+  if (a.section === "week") return `/${learnerQuery(to)}`;
   const rule = RULES.find((x) => x.re.test(pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname));
   if (rule?.switchTo) return rule.switchTo(to);
   const def = SECTIONS.find((s) => s.key === a.section);

@@ -1,4 +1,5 @@
 /**
+ * "Ngày có học" = a day with the child's own send, a saved draft, or a counted lesson (parent chose 03/12).
  * Đợt 4 (audit 01/12, PL2): one child's activity day by day — work the child sent, work an adult looked at, work in progress (a saved draft),
  * lessons the tutor logged. Pure. Every time is bucketed by the Vietnam day. Nothing here is a score: a draft shows questions ANSWERED, never right.
  */
@@ -7,7 +8,7 @@ import type { SessionDay } from "@/lib/sessions/types";
 import type { ActivityFacts } from "./shape";
 
 export type ActivityEvent =
-  | { kind: "sent"; at: string; title: string | null; work: string; offline: boolean; first: boolean; retracted: boolean }
+  | { kind: "sent"; at: string; title: string | null; work: string; offline: boolean; first: boolean; retracted: boolean; replaced: boolean }
   | { kind: "seen"; at: string; title: string | null; work: string }
   | { kind: "draft"; at: string; title: string | null; filled: number; total: number }
   | { kind: "session"; at: null; sessions: number; units: string[]; parentOnly: boolean };
@@ -28,13 +29,14 @@ export function buildTimeline(facts: ActivityFacts | null, sessions: readonly Se
   for (const d of facts?.done ?? []) {
     const sd = dayOf(d.submittedAt);
     if (inRange(sd, from, to)) {
-      push(sd, { kind: "sent", at: d.submittedAt, title: d.title, work: d.kind, offline: d.offline, first: d.first, retracted: d.retracted });
+      push(sd, { kind: "sent", at: d.submittedAt, title: d.title, work: d.kind, offline: d.offline, first: d.first, retracted: d.retracted, replaced: d.replaced });
       if (!d.offline) {
         sent += 1;
         active.add(sd);
       }
     }
-    if (d.seenAt && inRange(dayOf(d.seenAt), from, to)) {
+    // A look at work an adult entered themselves (a live entry is reviewed at once) is not news about the child's work.
+    if (d.seenAt && !d.offline && inRange(dayOf(d.seenAt), from, to)) {
       push(dayOf(d.seenAt), { kind: "seen", at: d.seenAt, title: d.title, work: d.kind });
       seen += 1;
     }
@@ -52,6 +54,7 @@ export function buildTimeline(facts: ActivityFacts | null, sessions: readonly Se
     // A private note never shows its Units (DOMAIN §5.6): only the day.
     push(s.date, { kind: "session", at: null, sessions: s.sessions, units: s.privateOnly ? [] : s.units.map((u) => u.code), parentOnly: s.parentOnly });
     lessons += s.sessions;
+    if (s.sessions > 0) active.add(s.date); // a counted lesson is a day of study (parent chose 03/12)
   }
   const days = [...byDay.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
@@ -64,7 +67,7 @@ export function buildTimeline(facts: ActivityFacts | null, sessions: readonly Se
     days,
     totals: {
       sent: facts ? sent : null,
-      activeDays: facts ? active.size : null,
+      activeDays: facts && sessions ? active.size : null,
       seen: facts ? seen : null,
       drafts: facts ? drafts : null,
       sessions: sessions ? lessons : null,

@@ -10,7 +10,10 @@ test.describe("activity and week summary", () => {
     await expect(page.getByRole("heading", { level: 1, name: weeklySummaryCopy.title })).toBeVisible();
     await expect(page.getByTestId(`week-block-${LEARNER_IDS.an}`)).toBeVisible();
     await expect(page.getByTestId(`week-block-${LEARNER_IDS.nguyen}`)).toBeVisible();
-    await expect(page.getByTestId("week-copy")).toBeVisible();
+    // each child copies only their own part; "Sao chép cả nhà" for the family group
+    await expect(page.getByTestId(`week-${LEARNER_IDS.an}-copy`)).toBeVisible();
+    await expect(page.getByTestId(`week-${LEARNER_IDS.nguyen}-copy`)).toBeVisible();
+    await expect(page.getByTestId("week-all-copy")).toBeVisible();
     await page.getByTestId("week-older").click();
     await expect(page).toHaveURL(/\/week\?w=\d{4}-\d{2}-\d{2}$/);
     await page.goto("/");

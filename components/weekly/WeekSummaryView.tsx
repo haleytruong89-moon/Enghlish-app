@@ -3,11 +3,14 @@ import { weeklySummaryCopy as c } from "@/lib/copy/vi";
 import { safeColor } from "@/lib/home/visible";
 import { CopyText } from "./CopyText";
 
-export type WeekBlock = { id: string; heading: string; color: string | null; lines: string[] };
+export type WeekBlock = { id: string; alias: string; heading: string; color: string | null; lines: string[]; text: string };
 
-/** "Tổng kết tuần" (Đợt 4, PL3 + D5): one block per child, never ranked or compared; the same lines are what "Sao chép" copies. */
-export function WeekSummaryView({ range, running, blocks, text, olderHref, newerHref }: {
-  range: string; running: boolean; blocks: WeekBlock[]; text: string; olderHref: string | null; newerHref: string | null;
+/**
+ * "Tổng kết tuần" (Đợt 4, PL3 + D5): one block per child, never ranked or compared; each block copies only its own child (each child has
+ * their own tutor, parent chose 03/12). `allText` (a parent with two or more children): one more button for the family group.
+ */
+export function WeekSummaryView({ range, running, blocks, allText, olderHref, newerHref }: {
+  range: string; running: boolean; blocks: WeekBlock[]; allText: string | null; olderHref: string | null; newerHref: string | null;
 }) {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-5" data-testid="week-page">
@@ -23,7 +26,12 @@ export function WeekSummaryView({ range, running, blocks, text, olderHref, newer
         <p className="mt-1 max-w-3xl text-sm text-muted">{c.intro}</p>
         {running ? <p className="mt-1 text-sm text-muted" data-testid="week-running">{c.running}</p> : null}
       </div>
-      <CopyText text={text} />
+      {allText ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted">{c.copyHint}</p>
+          <CopyText text={allText} label={c.copyAll} id="week-all" primary={false} />
+        </div>
+      ) : null}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {blocks.map((b) => (
           <section key={b.id} data-testid={`week-block-${b.id}`} className="rounded-2xl border border-line bg-white p-4">
@@ -33,6 +41,9 @@ export function WeekSummaryView({ range, running, blocks, text, olderHref, newer
                 <li key={l}>• {l}</li>
               ))}
             </ul>
+            <div className="mt-3">
+              <CopyText text={b.text} label={c.copyOne(b.alias)} id={`week-${b.id}`} />
+            </div>
           </section>
         ))}
       </div>
