@@ -1,5 +1,6 @@
 "use client";
 
+import { WORK_SENT_EVENT } from "@/components/student/ActivityBeat";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { messages, playerCopy as c, resultCopy, work } from "@/lib/copy/vi";
@@ -217,6 +218,8 @@ export function Player({ activity, isTest, initialResult, sentAt, aside, parts =
       const json = (await res.json()) as { receipt: Receipt };
       closed.current = true;
       pending.current = null;
+      window.dispatchEvent(new Event(WORK_SENT_EVENT)); // H4: "phút đang làm" of this work stop at the sending
+
       setReceipt(json.receipt);
       const r = await fetchResult();
       setResult(r);

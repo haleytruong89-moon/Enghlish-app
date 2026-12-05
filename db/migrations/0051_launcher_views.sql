@@ -1,7 +1,8 @@
 -- 0051_launcher_views.sql
 -- H4 (bàn giao Launcher 05/12, mục 2–4.A; bố mẹ duyệt 05/12 Q2–Q4 phương án A). Kế hoạch: docs/superpowers/plans/2026-12-05-b2-gop-tai-khoan.md.
 --   1. activity_beats (chỉ thêm): "phút đang làm". Trang làm bài của con gửi một nhịp mỗi phút khi con có thao tác trong 5 phút trước đó
---      (gõ, bấm, cuộn, chạm); máy chủ ghi PHÚT theo giờ máy chủ (không tin đồng hồ máy con), một dòng mỗi (em, bài, phút). Kèm mã
+--      (gõ, bấm, chạm, lăn chuột) và trang đang hiện; máy chủ ghi PHÚT theo giờ máy chủ (không tin đồng hồ máy con), MỘT dòng mỗi
+--      (em, phút) — hai bài mở cùng lúc không được tính hai lần (bài nào gửi trước giữ phút đó; review 05/12). Kèm mã
 --      `nhiem_vu` khi con vào từ Launcher (?nhiem_vu=…). Không lưu nội dung bài. Con không đọc được; không ai ghi trực tiếp.
 --   2. eng_beat(loại, bài, nhiem_vu): con (authenticated) gửi nhịp cho bài CỦA MÌNH đã mở (bài trên app) hoặc bài link / PDF chưa rút.
 --   3. Hai "cửa sổ dữ liệu" Launcher đọc (đúng tên cột / kiểu mục 2 bàn giao), chỉ service_role:
@@ -23,9 +24,11 @@ create table if not exists english.activity_beats (
   minute timestamptz not null,
   nhiem_vu text check (nhiem_vu is null or nhiem_vu ~ '^[A-Za-z0-9_-]{1,120}$'),
   created_at timestamptz not null default clock_timestamp(),
-  constraint activity_beats_minute_whole check (minute = pg_catalog.date_trunc('minute', minute)),
-  constraint activity_beats_one_per_minute unique (learner_id, work_kind, work_id, minute)
+  constraint activity_beats_minute_whole check (minute = pg_catalog.date_trunc('minute', minute))
 );
+-- Một phút làm bài trên app của em chỉ tính cho MỘT bài; nhịp của trang nộp bài giấy / link (0 phút, chỉ giữ nhiem_vu) không lấy phút đó.
+create unique index if not exists activity_beats_one_activity_per_minute on english.activity_beats(learner_id, minute) where work_kind = 'activity';
+create unique index if not exists activity_beats_one_per_work_minute on english.activity_beats(learner_id, work_kind, work_id, minute);
 create index if not exists activity_beats_work_idx on english.activity_beats(work_kind, work_id, minute);
 
 do $$
@@ -44,7 +47,7 @@ end
 $$;
 
 -- 2. Con gửi nhịp ----------------------------------------------------------------------------------------------------------------------
--- Trả true khi phút này vừa được ghi, false khi phút này đã có (gửi lại / hai tab). Bài không phải của con, chưa mở, đã gỡ → P0002.
+-- Trả true khi phút này vừa được ghi, false khi phút này của em đã có (gửi lại, hai tab, bài khác đang mở). Bài không phải của con, chưa mở, đã gỡ → P0002.
 create or replace function english.eng_beat(p_kind text, p_work uuid, p_nhiem_vu text default null) returns boolean
 language plpgsql volatile security definer set search_path = ''
 as $$
@@ -78,7 +81,7 @@ begin
   end if;
   insert into english.activity_beats(learner_id, work_kind, work_id, minute, nhiem_vu)
   values (v_learner, p_kind, p_work, pg_catalog.date_trunc('minute', clock_timestamp()), v_nv)
-  on conflict on constraint activity_beats_one_per_minute do nothing;
+  on conflict do nothing;
   get diagnostics v_rows = row_count;
   return v_rows > 0;
 end
@@ -88,7 +91,10 @@ grant execute on function english.eng_beat(text, uuid, text) to authenticated;
 
 -- 3. Hai cửa sổ dữ liệu cho Launcher -----------------------------------------------------------------------------------------------------
 -- Em nào ra Launcher: em có tài khoản học sinh là tài khoản CON của Launcher (đã gộp, 0050). child_id = public.profiles.id.
--- Bài đang chờ: bài trên app (Studio, đã tới ngày mở) + bài link / PDF. Còn mở → luôn có; đã xong / đã gỡ → giữ 14 ngày rồi thôi.
+-- Bài đang chờ: bài trên app (Studio, đã tới ngày mở) + bài link / PDF. Còn mở → luôn có; đã xong / đã gỡ → giữ 14 ngày kể từ việc
+-- cuối cùng (giao, nộp, chấm, góp ý, gỡ) rồi thôi.
+-- "Xong" ở đây là phía CON (đã nộp → submitted; app hay người lớn đã chấm / góp ý → graded), khác tab "Cần chấm" của người lớn
+-- (lib/assigned/board.ts: còn cần cả kết quả lẫn góp ý mới sang "Đã xong").
 --   Studio:  gỡ (skip mới nhất) → cancelled; lần làm mới nhất đã có kết quả → graded; đã nộp, chờ thầy/cô → submitted;
 --            có bản nháp hoặc nhịp → in_progress; còn lại → assigned.
 --   Link/PDF: đã rút → cancelled; bài nộp hiện hành có kết quả hoặc góp ý (hoặc người lớn ghi kết quả khi chưa nộp) → graded;
@@ -112,6 +118,7 @@ as $$
       sk.kind = 'skip' as skipped, sk.at as skip_at,
       lt.id as last_attempt, lt.submitted_at as last_at,
       exists (select 1 from english.results r where r.attempt_id = lt.id) as last_checked,
+      (select pg_catalog.max(r.created_at) from english.results r where r.attempt_id = lt.id) as checked_at,
       exists (select 1 from english.working_drafts d where d.activity_instance_id = a.id)
         or exists (select 1 from english.activity_beats b where b.work_kind = 'activity' and b.work_id = a.id) as started
     from kids k
@@ -130,7 +137,7 @@ as $$
            when st.last_attempt is not null then case when st.last_checked then 'graded' else 'submitted' end
            when st.started then 'in_progress'
            else 'assigned' end as status,
-      greatest(st.assigned_at, st.last_at, st.skip_at) as touched
+      greatest(st.assigned_at, st.last_at, st.skip_at, st.checked_at) as touched
     from st
   ),
   pr as (
@@ -138,7 +145,10 @@ as $$
       (select e.created_at from english.assignment_events e where e.assignment_id = g.id and e.kind = 'retracted' limit 1) as retracted_at,
       cs.id as sub_id, cs.created_at as sub_at,
       exists (select 1 from english.results r where r.assignment_id = g.id and (cs.id is null or r.created_at >= cs.created_at)) as has_result,
-      exists (select 1 from english.submission_feedback f where f.submission_id = cs.id) as has_feedback
+      exists (select 1 from english.submission_feedback f where f.submission_id = cs.id) as has_feedback,
+      greatest(
+        (select pg_catalog.max(r.created_at) from english.results r where r.assignment_id = g.id),
+        (select pg_catalog.max(f.created_at) from english.submission_feedback f where f.submission_id = cs.id)) as checked_at
     from kids k
     join english.assignments g on g.learner_id = k.learner_id
     left join lateral (
@@ -152,7 +162,7 @@ as $$
            when pr.sub_id is null then case when pr.has_result then 'graded' else 'assigned' end
            when pr.has_result or pr.has_feedback then 'graded'
            else 'submitted' end as status,
-      greatest(pr.created_at, pr.sub_at, pr.retracted_at) as touched
+      greatest(pr.created_at, pr.sub_at, pr.retracted_at, pr.checked_at) as touched
     from pr
   )
   select 'english'::text, 'studio:' || s.iid::text, s.child_id, pg_catalog.left(s.title, 160), 'Tiếng Anh'::text, s.due_on, null::int,
@@ -169,7 +179,8 @@ as $$
 $$;
 
 -- Mỗi lần con tự nộp trong 30 ngày qua (Launcher nhận báo trễ ≤ 48 giờ và tự chống trùng theo report_key).
---   Bài trên app: phút đang làm = số phút có nhịp của bước đó, sau lần nộp trước của cùng bước tới lúc nộp lần này; trần 180.
+--   Bài trên app: phút đang làm = số phút có nhịp của bước đó, sau lần nộp trước của cùng bước (và trong 2 ngày trước lúc nộp) tới lúc
+--   nộp lần này; trần 180. Một phút của em chỉ thuộc một bài (activity_beats).
 --   Bài link / PDF (Q3): 0 phút. Không lấy lần người lớn nộp thay / nhập bài cho con.
 --   result chỉ là chữ, không điểm, không đổi theo thời gian (Q4); passed = null.
 create or replace function english.eng_launcher_reports()
@@ -188,7 +199,9 @@ as $$
       (t.revises_attempt_id is not null or a.mode = 'REVISION') as is_revision,
       coalesce(nullif(pg_catalog.btrim(i.snapshot -> 'template' ->> 'title_vi'), ''), 'Bài tiếng Anh') as title,
       coalesce((select pg_catalog.max(p.submitted_at) from english.attempts p
-                where p.activity_instance_id = t.activity_instance_id and p.submitted_at < t.submitted_at), '-infinity'::timestamptz) as since
+                where p.activity_instance_id = t.activity_instance_id and p.submitted_at < t.submitted_at), '-infinity'::timestamptz)
+        -- không lấy phút quá 2 ngày trước lúc nộp (Launcher nhận báo trễ ≤ 48 giờ)
+        as since0
     from kids k
     join english.attempts t on t.learner_id = k.learner_id and t.provenance in ('in_app', 'pasted')
     join english.activity_instances a on a.id = t.activity_instance_id
@@ -199,7 +212,7 @@ as $$
   sub as (
     select k.child_id, s.id, s.learner_id, s.assignment_id as gid, s.created_at, g.kind, g.title,
       coalesce((select pg_catalog.max(p.created_at) from english.submissions p
-                where p.assignment_id = s.assignment_id and p.created_at < s.created_at), '-infinity'::timestamptz) as since
+                where p.assignment_id = s.assignment_id and p.created_at < s.created_at), '-infinity'::timestamptz) as since0
     from kids k
     join english.submissions s on s.learner_id = k.learner_id and s.submitted_by_role = 'student'
     join english.assignments g on g.id = s.assignment_id
@@ -210,12 +223,12 @@ as $$
          pg_catalog.left(a.title, 160), 'Tiếng Anh'::text,
          least(180, (select pg_catalog.count(*) from english.activity_beats b
                      where b.learner_id = a.learner_id and b.work_kind = 'activity' and b.work_id = a.aid
-                       and b.minute > a.since and b.minute <= a.submitted_at))::int,
+                       and b.minute > greatest(a.since0, a.submitted_at - interval '2 days') and b.minute <= a.submitted_at))::int,
          case when a.is_revision then 'Đã nộp bài sửa' else 'Đã nộp bài trên app' end,
          null::boolean, a.submitted_at,
          (select b.nhiem_vu from english.activity_beats b
           where b.learner_id = a.learner_id and b.work_kind = 'activity' and b.work_id = a.aid
-            and b.minute > a.since and b.minute <= a.submitted_at and b.nhiem_vu is not null
+            and b.minute > greatest(a.since0, a.submitted_at - interval '2 days') and b.minute <= a.submitted_at and b.nhiem_vu is not null
           order by b.minute desc limit 1)
   from att a
   union all
@@ -225,7 +238,7 @@ as $$
          null::boolean, s.created_at,
          (select b.nhiem_vu from english.activity_beats b
           where b.learner_id = s.learner_id and b.work_kind = 'assignment' and b.work_id = s.gid
-            and b.minute > s.since and b.minute <= s.created_at and b.nhiem_vu is not null
+            and b.minute > greatest(s.since0, s.created_at - interval '2 days') and b.minute <= s.created_at and b.nhiem_vu is not null
           order by b.minute desc limit 1)
   from sub s
 $$;

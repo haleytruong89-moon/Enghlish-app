@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { CHECK_EVERY_MS, cleanNhiemVu, nhiemVuStorageKey, shouldBeat, type BeatKind } from "@/lib/beat/rules";
 
-const ACTIONS = ["pointerdown", "keydown", "input", "scroll", "touchstart", "wheel"] as const;
+// Things only a person does. Not "scroll": it also fires on scrolling done by the page itself (review 05/12).
+const ACTIONS = ["pointerdown", "keydown", "input", "touchstart", "wheel"] as const;
+/** Fired by the Player once the work is sent in place (no page change): the beats of this page stop there. */
+export const WORK_SENT_EVENT = "eos:work-sent";
 
 function readNhiemVu(kind: BeatKind, workId: string): string | null {
   const key = nhiemVuStorageKey(kind, workId);
@@ -33,8 +36,11 @@ export function ActivityBeat({ kind, workId, once = false }: { kind: BeatKind; w
     let stopped = false;
     let inFlight = false;
 
+    let tries = 0;
     const send = () => {
       if (stopped || inFlight || !shouldBeat(Date.now(), lastAction, lastBeat)) return;
+      // A hidden page (other tab, screen off) is not work.
+      if (!once && document.visibilityState !== "visible") return;
       inFlight = true;
       lastBeat = Date.now();
       void fetch("/api/student/beat", {
@@ -46,11 +52,16 @@ export function ActivityBeat({ kind, workId, once = false }: { kind: BeatKind; w
         .then(async (res) => {
           const body = (await res.json().catch(() => null)) as { stop?: boolean } | null;
           if (body?.stop || res.status === 401) stopped = true;
-          if (once) stopped = true;
+          if (once && res.ok) stopped = true;
+          if (!res.ok && !stopped) lastBeat = null;
         })
-        .catch(() => undefined)
+        .catch(() => {
+          lastBeat = null;
+        })
         .finally(() => {
           inFlight = false;
+          // `once`: a failed beat (network) is tried again a few times, so the Launcher's code is not lost.
+          if (once && !stopped && ++tries < 3) window.setTimeout(send, 5_000 * tries);
         });
     };
     const onAction = () => {
@@ -64,11 +75,16 @@ export function ActivityBeat({ kind, workId, once = false }: { kind: BeatKind; w
         stopped = true;
       };
     }
+    const onSent = () => {
+      stopped = true;
+    };
     for (const ev of ACTIONS) window.addEventListener(ev, onAction, { passive: true, capture: true });
+    window.addEventListener(WORK_SENT_EVENT, onSent);
     const timer = window.setInterval(send, CHECK_EVERY_MS);
     return () => {
       stopped = true;
       window.clearInterval(timer);
+      window.removeEventListener(WORK_SENT_EVENT, onSent);
       for (const ev of ACTIONS) window.removeEventListener(ev, onAction, { capture: true });
     };
   }, [kind, workId, once]);

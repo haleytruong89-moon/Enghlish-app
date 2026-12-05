@@ -49,10 +49,10 @@ describe("0051: english.launcher_work_items / english.launcher_reports + activit
     await migrate(db.client);
     s = await seed(db.client);
     // Nguyên of the seed family plays the REAL child here (the views never show test learners).
-    await q("update english.learners set is_test = false where id = $1", [s.learners.nguyen]);
+    await q("update english.learners set is_test = false, alias = 'Nguyên' where id = $1", [s.learners.nguyen]);
     const fam = (await q<{ id: string }>("insert into public.families(name) values ('Nhà') returning id"))[0]!.id;
     launcherKid = await createAuthUser(db.client, "nguyen@study-launcher.local");
-    await q("insert into public.profiles(id, family_id, role, display_name) values ($1, $3, 'parent', 'Bố mẹ'), ($2, $3, 'child', 'Nguyên')", [s.users.parent, launcherKid, fam]);
+    await q("insert into public.profiles(id, family_id, role, display_name) values ($1, $3, 'parent', 'Bố mẹ'), ($2, $3, 'child', 'Hanh Nguyen')", [s.users.parent, launcherKid, fam]);
 
     const by = s.members.tutorNguyen;
     const made = await svc<{ id: string }>("select english.eng_create_studio_draft($1, 'Unit 15 · Bài 1', null, null, false, $2, $3) as r", [s.learners.nguyen, by, "h4-aaaaaaaaaa"]);
@@ -136,6 +136,11 @@ describe("0051: english.launcher_work_items / english.launcher_reports + activit
       expect(await code(beat(launcherKid, "assignment", retracted))).toBe("P0002");
       expect(await code(beat(launcherKid, "activity", studioActivity, "bad code!"))).toBe("22023");
       expect(await code(beat(launcherKid, "other", studioActivity))).toBe("22023");
+      // One minute of the child counts for ONE piece of work on the app (two tabs do not double it) ...
+      const otherWork = randomUUID();
+      expect(await code(q("insert into english.activity_beats(learner_id, work_kind, work_id, minute) values ($1, 'activity', $2, date_trunc('minute', now()))", [s.learners.nguyen, otherWork]))).toBe("23505");
+      // ... while the one beat of a paper / link page (0 minutes, only keeps the Launcher code) never takes that minute.
+      expect(await beat(launcherKid, "assignment", link, "NV-9")).toBe(true);
       expect(await code(rowsAs(db.client, "service_role", null, "select english.eng_beat('activity', $1)", [studioActivity]))).toBe("42501");
       expect((await items()).find((r) => r.external_id === `studio:${studioInstance}`)?.status).toBe("in_progress");
     });
@@ -162,7 +167,6 @@ describe("0051: english.launcher_work_items / english.launcher_reports + activit
     });
 
     it("paper / link work reports 0 minutes (Q3) with the nhiem_vu kept from the submit page", async () => {
-      expect(await beat(launcherKid, "assignment", link, "NV-9")).toBe(true);
       const sent = await svc<{ id: string; submission_id?: string }>("select english.eng_submit_practice($1, $2, $3, 'first', false, 'https://example.com/done', $4::jsonb) as r", [
         link, s.members.studentNguyen, randomUUID(), JSON.stringify([{ id: randomUUID(), mime: "image/png", bytes: 80_000 }]),
       ]);
@@ -185,7 +189,7 @@ describe("0051: english.launcher_work_items / english.launcher_reports + activit
 
     it("'Xóa dữ liệu một em' counts and deletes the beats", async () => {
       const preview = await svc<{ counts: Record<string, number> }>("select english.eng_purge_preview($1) as r", [s.learners.nguyen]);
-      expect(preview.counts.activity_beats).toBe(4);
+      expect(preview.counts.activity_beats).toBe(4); // 3 minutes on the app test + 1 beat of the link page
     });
 
     it("after an undo of the merge the child disappears from both views again", async () => {
@@ -193,6 +197,13 @@ describe("0051: english.launcher_work_items / english.launcher_reports + activit
       expect(await items()).toEqual([]);
       expect(await reports()).toEqual([]);
     });
+  });
+
+  it("a step checked long after it was sent still shows as graded (the 14 days count from the check, not from the sending)", async () => {
+    // Covered by `touched` including the result / feedback time; the view keeps closed work 14 days after the LAST thing that happened.
+    const def = (await q<{ d: string }>("select pg_get_functiondef('english.eng_launcher_work_items()'::regprocedure) as d"))[0]!.d;
+    expect(def).toMatch(/greatest\(st\.assigned_at, st\.last_at, st\.skip_at, st\.checked_at\)/);
+    expect(def).toMatch(/greatest\(pr\.created_at, pr\.sub_at, pr\.retracted_at, pr\.checked_at\)/);
   });
 
   it("the migration can run again without error", async () => {

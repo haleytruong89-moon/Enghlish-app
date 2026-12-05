@@ -2560,7 +2560,7 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 
 | Điều | Sau sửa |
 |---|---|
-| Phút đang làm (Q2) | Trang làm bài trên app gửi **một nhịp mỗi phút** khi con có thao tác (gõ, bấm, cuộn, chạm) trong 5 phút trước đó; để im quá 5′ thì thôi. Máy chủ ghi phút theo **giờ máy chủ**, một dòng mỗi (em, bài, phút) trong `activity_beats`. Chỉ giờ + mã bài, không nội dung. Con / người lớn không đọc được bảng này. Có trong "Xóa dữ liệu một em". |
+| Phút đang làm (Q2) | Trang làm bài trên app gửi **một nhịp mỗi phút** khi trang đang hiện và con có thao tác (gõ, bấm, chạm, lăn chuột) trong 5 phút trước đó; để im quá 5′ thì thôi; nộp xong thì dừng. Máy chủ ghi phút theo **giờ máy chủ** trong `activity_beats`; **một phút chỉ thuộc một bài** (hai tab không nhân đôi). Chỉ giờ + mã bài, không nội dung. Con / người lớn không đọc được bảng này. Có trong "Xóa dữ liệu một em". |
 | Bài giấy / link (Q3) | Trang nộp gửi một nhịp (chỉ để giữ mã `nhiem_vu` của Launcher); báo **0 phút**. |
 | Kết quả (Q4) | Launcher chỉ nhận chữ "Đã nộp …", không điểm; `passed` = null. |
 | Hai view | `english.launcher_work_items`, `english.launcher_reports` đúng cột bàn giao; chỉ `service_role`; **chỉ con đã gộp** (trước khi gộp: rỗng; em thử không bao giờ ra). |
