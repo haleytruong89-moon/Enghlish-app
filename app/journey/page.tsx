@@ -8,6 +8,7 @@ import { candoTimes } from "@/lib/student/cando";
 import { loadMyGrowth } from "@/lib/student/growthLoad";
 import { loadMyWeekView } from "@/lib/student/weekLoad";
 import { buildAchievements } from "@/lib/student/weekView";
+import { buildMyProgress } from "@/lib/student/myProgress";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export default async function JourneyPage() {
           levels={growth.levels}
           cando={growth.cando}
           thenNow={growth.thenNow}
+          progress={week ? buildMyProgress(week.facts, (code) => data.journey.nodes.find((n) => n.code === code)?.title ?? null) : null}
         />
       ) : (
         <div className="mx-auto max-w-xl py-8">

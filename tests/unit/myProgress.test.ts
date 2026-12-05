@@ -1,0 +1,64 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { MyProgressCard } from "@/components/student/journey/MyProgressCard";
+import { myProgressCopy as c } from "@/lib/copy/vi";
+import type { GoalRow } from "@/lib/student/goal";
+import { buildMyProgress } from "@/lib/student/myProgress";
+import type { WeekFacts } from "@/lib/student/weekView";
+
+const NOW = "2026-12-05T03:00:00Z"; // Saturday; this week starts Monday 30/11 (VN)
+const facts = (o: Partial<WeekFacts> = {}): WeekFacts => ({
+  now: NOW, range: { min: 2, max: 5 }, goals: [], firstWorkAt: null, writes: [], firstTopicAt: null, firstRevisionAt: null, unitEvents: [],
+  works: [
+    { k: "a:1", w: "2026-11-30" }, { k: "a:2", w: "2026-11-30" }, { k: "a:2", w: "2026-11-30" }, // the same work twice counts once
+    { k: "s:1", w: "2026-11-16" },
+    { k: "a:0", w: "2026-10-26" }, // older than 5 weeks: not shown
+  ],
+  ...o,
+} as WeekFacts);
+const goal = (pieces: number): GoalRow => ({ id: "g", kind: "set", pieces, appliesFrom: "2026-11-02", respondsTo: null, byRole: "parent", createdAt: "2026-11-02T03:00:00Z" });
+
+describe("Tiến bộ của mình (CL2)", () => {
+  it("five weeks, oldest first, this week last; counts as the weekly goal counts them", () => {
+    const p = buildMyProgress(facts());
+    expect(p.weeks.map((w) => [w.week, w.count, w.current])).toEqual([
+      ["2026-11-02", 0, false], ["2026-11-09", 0, false], ["2026-11-16", 1, false], ["2026-11-23", 0, false], ["2026-11-30", 2, true],
+    ]);
+    expect(p.total).toBe(3);
+    expect(p.best).toBe(2);
+  });
+  it("a week met against the goal of that week", () => {
+    const p = buildMyProgress(facts({ goals: [goal(2)] }));
+    expect(p.weeks.find((w) => w.week === "2026-11-30")?.met).toBe(true);
+    expect(p.weeks.find((w) => w.week === "2026-11-16")?.met).toBe(false);
+  });
+  it("Units worked on in the last 4 weeks: the newest event per Unit, 'đang học' or 'đã xong', newest first", () => {
+    const p = buildMyProgress(
+      facts({
+        unitEvents: [
+          { u: "U4", s: "in_progress", at: "2026-11-10T03:00:00Z" },
+          { u: "U4", s: "done", at: "2026-11-20T03:00:00Z" },
+          { u: "U5", s: "in_progress", at: "2026-12-01T03:00:00Z" },
+          { u: "U6", s: "not_started", at: "2026-12-02T03:00:00Z" },
+          { u: "U1", s: "done", at: "2026-10-01T03:00:00Z" }, // too old
+        ],
+      }),
+      (code) => (code === "U5" ? "Unit 5 · Space" : null),
+    );
+    expect(p.units.map((u) => [u.code, u.title, u.status])).toEqual([["U5", "Unit 5 · Space", "in_progress"], ["U4", null, "done"]]);
+  });
+  it("the card: every number inside data-count, dates in <time>, no %, no a/b outside counts", () => {
+    const h = renderToStaticMarkup(createElement(MyProgressCard, { view: buildMyProgress(facts({ goals: [goal(2)] })) }));
+    const outside = h.replace(/<[^>]*data-count="work"[^>]*>[^<]*<\/[^>]+>/g, "").replace(/<time[^>]*>[^<]*<\/time>/g, "").replace(/<[^>]+>/g, " ");
+    expect(outside).not.toMatch(/\d/);
+    expect(h).not.toContain("%<");
+    expect(h).toContain(c.title);
+    expect(h.toLowerCase()).not.toMatch(/điểm|đúng \d|sai \d|xếp hạng|so với/);
+  });
+  it("empty: the friendly lines", () => {
+    const h = renderToStaticMarkup(createElement(MyProgressCard, { view: buildMyProgress(facts({ works: [] })) }));
+    expect(h).toContain(c.empty);
+    expect(h).toContain(c.unitsEmpty);
+  });
+});

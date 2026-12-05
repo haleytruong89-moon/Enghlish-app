@@ -2539,3 +2539,9 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 
 **Cách thử trên preview:** đăng nhập An (thử) trên điện thoại → thanh dưới 4 mục (trên iPad / laptop là cột trái); hướng dẫn tự mở lần đầu. Bấm "Bài của mình" → công tắc "Đã xem · Đã làm"; bấm "Tra từ" → "Gia sư · Sổ tay".
 
+## CL2 · "Tiến bộ của mình" trên Hành trình của con (05/12/2026)
+
+**Không có SQL**, không AI (audit 01/12 CL2, theo D3). Thẻ mới trên Hành trình: **số bài con tự nộp mỗi tuần** (5 tuần gần đây, dạng cột; tuần đạt mục tiêu có dấu ✓) và **Unit con đã làm gần đây** (Đang học / Đã xong, khoảng một tháng qua). Không cần thầy/cô xác nhận gì; **không** tỉ lệ đúng, không điểm, không so sánh. Mọi số nằm trong `data-count="work"`, ngày trong `<time>`.
+
+**Cách thử:** đăng nhập An (thử) → Hành trình → thẻ "Tiến bộ của mình".
+

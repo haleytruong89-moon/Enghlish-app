@@ -28,6 +28,7 @@ for (const key of ["studentAn", "studentNguyen"] as AccountKey[]) {
     if (await review.count()) expect(await studentVisibleText(page, "result-view")).not.toMatch(/(?<![\d/])\d{1,3}\s*\/\s*\d{1,3}(?![\d/])|%|(^|[^\p{L}])điểm(?!\p{L})|đúng\s+\d|\bsai\s+\d/iu);
     // W4a: Hành trình shows counts of Units only: no %, no score, no level, no "đúng n".
     await page.goto("/journey");
+    await expect(page.getByTestId("my-progress")).toBeVisible(); // CL2: "Tiến bộ của mình" — counts only, checked by the sweep below
     // PRD D35: a/b may appear only inside [data-count="work"] (counts of the child's own work); everything else is checked without them.
     const journey = await studentVisibleText(page);
     expect(journey).not.toMatch(SCORE_PATTERN);

@@ -791,3 +791,8 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - `StudentTabs` vẽ 4 mục (`nav-today` · `nav-mine` · `nav-lookup` · `nav-journey`); `StudentSubTabs` vẽ công tắc hai phần ở đầu trang (`nav-seen` · `nav-done`, `nav-tutor` · `nav-notebook`). Dấu "Mới" trên mục khi ở ngoài nhóm, trên công tắc khi ở trong nhóm.
 - `components/tour/ChildTour.tsx` + `lib/tour/childSteps.ts` (khóa máy theo từng con `eos.childTour.v1.<learnerId>.seen`): `GuidedTour` thêm `showStepCount` (tắt cho con: màn của con không có số ngoài số việc) và đặt khung PHÍA TRÊN chỗ được chỉ khi chỗ đó ở nửa dưới màn hình (thanh dưới của con). `StudentDeskShell` có `tour` (tắt ở Player và trang nộp bài) và `pageSwitch` (tắt ở trang chi tiết có nút quay lại).
 
+### 19.48. "Tiến bộ của mình" (CL2, không SQL)
+
+- `lib/student/myProgress.ts`: `buildMyProgress(weekFacts, titleOf)` → 5 tuần (tuần này + 4 tuần trước; `eng_week_facts_of` luôn giữ ≥ 28 ngày trước thứ Hai tuần này) với số bài đếm như mục tiêu tuần (`countsByWeek`, `weekResult`) + Unit có sự kiện mới nhất "đang học" / "đã xong" trong 28 ngày (sự kiện Unit của giáo trình chính, L2). Đồng hồ = `facts.now` của database.
+- `components/student/journey/MyProgressCard.tsx` trên `JourneyView`.
+
