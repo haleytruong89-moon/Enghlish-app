@@ -4354,6 +4354,25 @@ export const childTourCopy = {
   },
 } as const;
 
+
+// CL2 (audit 01/12, D3): "Tiến bộ của mình" on Hành trình — the child's own counts, no rate of right answers, no score, no comparison.
+export const myProgressCopy = {
+  title: "Tiến bộ của mình",
+  intro: "Số bài bạn đã nộp mỗi tuần. Nộp là được tính, không cần chờ ai chấm.",
+  chartLabel: "Số bài bạn nộp trong các tuần gần đây",
+  thisWeek: "Tuần này",
+  weekOf: "Tuần",
+  pieces: (n: number) => `${n} bài`,
+  metMark: "đạt mục tiêu tuần",
+  totalStart: "Cộng lại các tuần này: ",
+  totalCount: (n: number) => `${n} bài`,
+  empty: "Bạn nộp bài nào thì cột của tuần đó cao lên.",
+  unitsTitle: "Unit bạn đang học và vừa xong",
+  unitsNote: "Giống trên đường lên đỉnh.",
+  unitStatus: { in_progress: "Đang học", done: "Đã xong" },
+  unitsEmpty: "Khi bạn bắt đầu một Unit, Unit đó sẽ hiện ở đây.",
+} as const;
+
 // PL4 (audit 01/12, parent chose 05/12): paper / link / reading work on Tiến bộ › Tổng quan — a part of its own, never mixed into the
 // first-try rate of app work (a different measure: entered by an adult, or a monthly reading report). Adults only.
 export const offAppCopy = {

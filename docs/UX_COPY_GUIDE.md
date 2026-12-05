@@ -472,3 +472,6 @@ Khác với kế hoạch: câu giới thiệu "Mỗi điều là một việc {t
 - `studentDeskCopy.groups`: "Hôm nay", "Bài của mình", "Tra từ", "Hành trình". Tên trang bên trong giữ nguyên ("Đã xem", "Đã làm", "Gia sư", "Sổ tay").
 - `childTourCopy`: xưng "bạn", mỗi bước một hai câu, không số, không chữ điểm / quá hạn.
 
+## "Tiến bộ của mình" · CL2 (05/12/2026)
+- `myProgressCopy`: chỉ số bài của chính con ("n bài"), tuần ghi "Tuần dd/mm" / "Tuần này"; không câu có số ngoài số bài (không "5 tuần", "4 tuần"); không tỉ lệ, không điểm, không so sánh.
+
