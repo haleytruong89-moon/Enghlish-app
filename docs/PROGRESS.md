@@ -2539,3 +2539,17 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 
 **Cách thử trên preview:** đăng nhập An (thử) trên điện thoại → thanh dưới 4 mục (trên iPad / laptop là cột trái); hướng dẫn tự mở lần đầu. Bấm "Bài của mình" → công tắc "Đã xem · Đã làm"; bấm "Tra từ" → "Gia sư · Sổ tay".
 
+
+## B2 · PR1: công cụ gộp tài khoản của con vào Launcher (05/12/2026)
+
+**CÓ SQL: `db/migrations/0050_account_merge.sql`** (chỉ thêm; cần 0013). Không AI. Không đổi màn nào. Bàn giao Launcher 05/12; bố mẹ duyệt 05/12 (Q1–Q4 phương án A). Kế hoạch: `docs/superpowers/plans/2026-12-05-b2-gop-tai-khoan.md`.
+
+| Điều | Cách làm |
+|---|---|
+| Gộp là gì | Bài, lịch sử, tiến độ của con gắn với **em** (learner), không gắn với tài khoản. Gộp = đổi đúng một ô `members.user_id` sang tài khoản Launcher của con. Không chép, không chuyển, không xóa bài nào. |
+| An toàn | Em thật chỉ gộp được vào tài khoản **con** của Launcher **cùng nhà** và **có tên khớp tên em** (An ↔ "… An", Nguyên ↔ "… Nguyen"; công cụ tự chọn, không gõ tên tài khoản) → không gộp nhầm An sang tài khoản của Nguyên. Em thử không bao giờ vào tài khoản Launcher. Mỗi lần gộp / hoàn tác một transaction: số dòng dữ liệu của em trước = sau, tài khoản mới thấy em, tài khoản cũ không thấy; sai → hủy hết. Gộp thật cần bản sao lưu xanh trong 24 giờ **và** biến `ENGLISH_UNDER_LAUNCHER=true` (chỉ đặt khi `/tieng-anh` đã chạy). Workflow chỉ chạy từ `main`. |
+| Xóa tài khoản | Từ 0050, tài khoản đăng nhập đang gắn với một thành viên English **không xóa được** (trước đây xóa tài khoản sẽ âm thầm cắt em khỏi bài của mình). |
+| Quay lại | Chế độ `revert` (gõ `HOANTAC`): tài khoản cũ + tên đăng nhập ngắn cũ (an, nguyen) bật lại. Sổ `account_merges` giữ mọi lần (chỉ thêm). |
+| Tài khoản cũ | **Không xóa** (xóa tài khoản cũ trước khi gộp sẽ xóa luôn dòng thành viên của em). Giữ ≥ 30 ngày. |
+
+**Việc phụ huynh làm sau khi gộp PR1:** áp `0050` (workflow "Apply database migrations") → Actions → **Merge child account** → `list` (mỗi em phải có đúng một "tài khoản con số …: tên khớp …") → `rehearse` → phải ra "KẾT QUẢ: ĐẠT". Gộp thật **chưa làm** cho tới khi có PR3 (`/tieng-anh`) và Launcher bật cửa vào (con đăng nhập Launcher bằng PIN, không nhớ mật khẩu email).
