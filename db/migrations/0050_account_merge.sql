@@ -9,12 +9,17 @@
 --   2. eng_merge_student_account(learner, tài khoản mới, ghi chú): kiểm tra rồi đổi members.user_id, tắt tên đăng nhập ngắn của tài khoản
 --      cũ (con vào English từ Launcher), ghi account_merges + audit_log. Luật:
 --        * em thật (is_test = false): tài khoản mới PHẢI là tài khoản con trong Launcher (public.profiles, role 'child'), cùng gia đình
---          Launcher với một phụ huynh của em ở English (phụ huynh đang dùng chung tài khoản) → không gộp nhầm sang nhà khác;
+--          Launcher với một phụ huynh của em ở English (phụ huynh đang dùng chung tài khoản) → không gộp nhầm sang nhà khác; và tên
+--          Launcher của con phải có đúng chữ tên của em (An ↔ "… An", Nguyên ↔ "… Nguyen"; bỏ dấu, không phân biệt hoa thường)
+--          → không gộp nhầm An vào tài khoản của Nguyên (review 05/12);
 --        * em thử (is_test = true, diễn tập): tài khoản mới KHÔNG được là tài khoản Launcher → dữ liệu thử không bao giờ lên Launcher;
 --        * tài khoản mới chưa là thành viên nào của English; khác tài khoản hiện tại.
 --   3. eng_revert_student_account(learner, ghi chú): quay lại đúng lần gộp mới nhất (tài khoản cũ + bật lại đúng các tên đã tắt).
 --   4. eng_learner_link(learner): đọc nhanh em đang nối tài khoản nào (riêng English / Launcher / thử) cho công cụ.
--- Tài khoản cũ KHÔNG bị xóa (members.user_id có "on delete cascade": xóa tài khoản cũ TRƯỚC khi gộp sẽ xóa luôn dòng thành viên của em).
+--   5. members.user_id → auth.users: "on delete cascade" đổi thành "on delete restrict". Tài khoản con giờ do Launcher quản: xóa tài khoản
+--      đó (trên Dashboard hay một tính năng của Launcher) trước đây sẽ âm thầm xóa dòng thành viên của em và cắt em khỏi bài của mình.
+--      Nay việc xóa bị từ chối cho tới khi em được nối sang tài khoản khác (review 05/12).
+-- Tài khoản cũ KHÔNG bị xóa (giữ ≥ 30 ngày để hoàn tác).
 -- Idempotent; chỉ thêm. Chỉ ĐỌC public.profiles của Launcher (không tạo / sửa gì trong schema public). Cần 0013 (login_names).
 
 -- 1. Bảng ------------------------------------------------------------------------------------------------------------------------------
@@ -74,6 +79,29 @@ begin
 end
 $$;
 
+-- Khóa so tên: chữ thường, bỏ dấu tiếng Việt, chỉ chữ / số / khoảng trắng.
+create or replace function english.eng_name_key(p text) returns text
+language sql immutable set search_path = ''
+as $$
+  select pg_catalog.btrim(pg_catalog.regexp_replace(
+    pg_catalog.translate(pg_catalog.lower(coalesce(p, '')), 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ', 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd'), '[^a-z0-9]+', ' ', 'g'))
+$$;
+
+-- Tên Launcher của con có đúng chữ tên của em không ("Dang An" ↔ "An", "Hanh Nguyen" ↔ "Nguyên"; "Anh" không khớp "An").
+create or replace function english.eng_launcher_name_matches(p_user uuid, p_alias text) returns boolean
+language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  v_name text;
+  v_alias text := english.eng_name_key(p_alias);
+begin
+  if p_user is null or v_alias = '' or pg_catalog.to_regclass('public.profiles') is null then return false; end if;
+  execute 'select p.display_name::text from public.profiles p where p.id = $1' into v_name using p_user;
+  return v_alias = any(pg_catalog.string_to_array(english.eng_name_key(v_name), ' '))
+      or v_alias = english.eng_name_key(v_name);
+end
+$$;
+
 -- Em đang nối với tài khoản nào: 'english' (tài khoản riêng của English), 'launcher' (tài khoản con của Launcher), 'none' (chưa có).
 create or replace function english.eng_learner_link(p_learner uuid) returns jsonb
 language sql stable security definer set search_path = ''
@@ -84,6 +112,7 @@ as $$
     'link', case when m.id is null then 'none'
                  when english.eng_launcher_role(m.user_id) = 'child' then 'launcher'
                  else 'english' end,
+    'last_kind', (select am.kind from english.account_merges am where am.learner_id = l.id order by am.id desc limit 1),
     'merges', (select pg_catalog.count(*) from english.account_merges am where am.learner_id = l.id and am.kind = 'merge'),
     'reverts', (select pg_catalog.count(*) from english.account_merges am where am.learner_id = l.id and am.kind = 'revert'))
   from english.learners l
@@ -149,6 +178,9 @@ begin
         and english.eng_launcher_role(pm.user_id) = 'parent'
         and english.eng_launcher_family(pm.user_id) = v_new_family) then
       raise exception 'eng_merge_student_account: the Launcher child is not in this family (other_family)' using errcode = '22023';
+    end if;
+    if not english.eng_launcher_name_matches(p_new_user, v_learner.alias) then
+      raise exception 'eng_merge_student_account: the Launcher child''s name does not match this learner (other_child)' using errcode = '22023';
     end if;
   end if;
 
@@ -223,10 +255,30 @@ begin
 end
 $$;
 
+-- 5. Không để việc xóa tài khoản đăng nhập âm thầm xóa thành viên ------------------------------------------------------------------
+do $$
+declare
+  v_name text;
+begin
+  for v_name in
+    select c.conname from pg_catalog.pg_constraint c
+    where c.conrelid = 'english.members'::regclass and c.contype = 'f' and c.confrelid = 'auth.users'::regclass and c.confdeltype <> 'r'
+  loop
+    execute pg_catalog.format('alter table english.members drop constraint %I', v_name);
+  end loop;
+  if not exists (
+    select 1 from pg_catalog.pg_constraint c
+    where c.conrelid = 'english.members'::regclass and c.contype = 'f' and c.confrelid = 'auth.users'::regclass) then
+    alter table english.members add constraint members_user_id_fkey foreign key (user_id) references auth.users(id) on delete restrict;
+  end if;
+end
+$$;
+
 -- Chỉ chủ sở hữu (công cụ chạy bằng DATABASE_URL). Không ai khác, kể cả máy chủ app (service_role).
 revoke execute on function english.eng_launcher_role(uuid) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_launcher_family(uuid) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_learner_link(uuid) from public, anon, authenticated, service_role;
+revoke execute on function english.eng_launcher_name_matches(uuid, text) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_merge_student_account(uuid, uuid, text) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_revert_student_account(uuid, text) from public, anon, authenticated, service_role;
 

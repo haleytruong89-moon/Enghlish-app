@@ -16,11 +16,13 @@ export type LearnerLink = {
   member_id: string | null;
   user_id: string | null;
   link: "english" | "launcher" | "none";
+  last_kind: "merge" | "revert" | null;
   merges: number;
   reverts: number;
 };
 
-export type LauncherChild = { userId: string; login: string; linkedTo: string | null };
+/** A Launcher child account, named only by its number and the English learner(s) whose name it carries (no login, no full name). */
+export type LauncherChild = { userId: string; n: number; matches: string[]; linkedTo: string | null };
 
 /** "Nguyên", "nguyen", " NGUYEN " → the same key. */
 export function aliasKey(s: string): string {
@@ -47,20 +49,25 @@ export async function listLearners(client: ClientBase): Promise<LearnerLink[]> {
   const r = await client.query<{ r: LearnerLink }>(
     "select english.eng_learner_link(l.id) as r from english.learners l order by l.is_test, l.alias",
   );
-  return r.rows.map((x) => ({ ...x.r, merges: Number(x.r.merges), reverts: Number(x.r.reverts) }));
+  return r.rows.map((x) => ({ ...x.r, last_kind: x.r.last_kind ?? null, merges: Number(x.r.merges), reverts: Number(x.r.reverts) }));
 }
 
-/** Launcher child accounts (public.profiles role child), named by the part of their login email before "@". */
+/** Launcher child accounts (public.profiles role child) and which real learners' names they carry (english.eng_launcher_name_matches). */
 export async function listLauncherChildren(client: ClientBase): Promise<LauncherChild[]> {
   const has = await client.query<{ ok: boolean }>("select to_regclass('public.profiles') is not null as ok");
   if (!has.rows[0]?.ok) return [];
-  const r = await client.query<{ id: string; login: string; linked: string | null }>(
-    `select p.id, split_part(coalesce(u.email, ''), '@', 1) as login,
+  const r = await client.query<{ id: string; matches: string[] | null; linked: string | null }>(
+    `select p.id,
+            (select array_agg(l.alias order by l.alias) from english.learners l
+              where not l.is_test and english.eng_launcher_name_matches(p.id, l.alias)
+                -- same family as the SQL rule: a parent of this English family is a parent of this Launcher family
+                and exists (select 1 from english.members pm join public.profiles pp on pp.id = pm.user_id
+                            where pm.family_id = l.family_id and pm.role = 'parent' and pp.role::text = 'parent' and pp.family_id = p.family_id)) as matches,
             (select l.alias from english.members m join english.learners l on l.member_id = m.id where m.user_id = p.id) as linked
-     from public.profiles p join auth.users u on u.id = p.id
-     where p.role::text = 'child' order by 2`,
+     from public.profiles p
+     where p.role::text = 'child' order by p.id`,
   );
-  return r.rows.map((x) => ({ userId: x.id, login: x.login, linkedTo: x.linked }));
+  return r.rows.map((x, i) => ({ userId: x.id, n: i + 1, matches: x.matches ?? [], linkedTo: x.linked }));
 }
 
 export function findLearner(learners: readonly LearnerLink[], alias: string, wantTest: boolean): LearnerLink {
@@ -74,11 +81,13 @@ export function findLearner(learners: readonly LearnerLink[], alias: string, wan
   return pick[0] as LearnerLink;
 }
 
-export function findLauncherChild(children: readonly LauncherChild[], login: string): LauncherChild {
-  const key = login.trim().toLowerCase();
-  const hit = children.filter((c) => c.login.toLowerCase() === key);
+/** The ONE Launcher child account whose name carries this learner's name; anything else stops the run (no guessing). */
+export function findLauncherChildFor(children: readonly LauncherChild[], learner: LearnerLink): LauncherChild {
+  const hit = children.filter((c) => c.matches.includes(learner.alias));
   if (hit.length !== 1) {
-    throw new Error(`Không tìm thấy đúng một tài khoản con trong Launcher tên "${login}" (có: ${children.map((c) => c.login).join(", ") || "không có"}). Chạy chế độ "list" để xem.`);
+    throw new Error(
+      `Cần đúng một tài khoản con trong Launcher có tên khớp "${learner.alias}", đang có ${hit.length}. Sửa tên con trong Launcher (Trang phụ huynh) rồi chạy lại.`,
+    );
   }
   return hit[0] as LauncherChild;
 }

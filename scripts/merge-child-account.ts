@@ -4,9 +4,12 @@
  *   MODE=list      (mặc định, chỉ đọc) các em + đang nối tài khoản nào; các tài khoản con trong Launcher; lịch sử gộp.
  *   MODE=rehearse  DIỄN TẬP trên gia đình THỬ: mỗi em thử → một tài khoản diễn tập (tạo nếu chưa có, không phải tài khoản Launcher)
  *                  → gộp → kiểm → hoàn tác → kiểm. Gia đình thử quay về như cũ. Không đụng em thật.
- *   MODE=merge     GỘP THẬT một em: LEARNER=An|Nguyên, LAUNCHER_CHILD=<phần trước @ của email đăng nhập Launcher của con>, CONFIRM=GOP.
+ *   MODE=merge     GỘP THẬT một em: LEARNER=An|Nguyên, CONFIRM=GOP. Tài khoản Launcher được chọn tự động: tài khoản con DUY NHẤT có tên
+ *                  khớp tên em (SQL cũng chặn khác tên). Chỉ chạy khi ENGLISH_UNDER_LAUNCHER=true (English đã chạy dưới /tieng-anh và
+ *                  Launcher đã mở cửa vào): gộp trước đó thì con không đăng nhập được English (Launcher dùng PIN).
  *   MODE=revert    HOÀN TÁC lần gộp mới nhất của một em: LEARNER=…, CONFIRM=HOANTAC.
  *
+ * DIỄN TẬP dở dang (gộp xong nhưng chưa hoàn tác) được hoàn tác trước khi diễn tập lại.
  * Mỗi thay đổi chạy trong MỘT transaction: số dòng dữ liệu của em phải y nguyên, tài khoản mới phải thấy em, tài khoản cũ không thấy;
  * sai bất kỳ điều nào → hủy (không đổi gì). Không in email, mật khẩu hay mã tài khoản đầy đủ (log của repo công khai).
  *
@@ -18,7 +21,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Client } from "pg";
 import { fetchAllAuthUsers } from "./lib/authUsers";
 import {
-  findLauncherChild,
+  findLauncherChildFor,
   findLearner,
   listLauncherChildren,
   listLearners,
@@ -81,12 +84,18 @@ async function list(client: Client) {
     console.log(`  - ${l.alias}${l.is_test ? " (gia đình thử)" : ""}, Track ${l.track_id}: ${LINK_TEXT[l.link]}; đã gộp ${l.merges} lần, hoàn tác ${l.reverts} lần`);
   }
   const kids = await listLauncherChildren(client);
-  console.log("Tài khoản con trong Launcher (dùng tên này cho ô LAUNCHER_CHILD):");
+  console.log("Tài khoản con trong Launcher:");
   if (kids.length === 0) console.log("  (không có)");
-  for (const k of kids) console.log(`  - ${k.login}: ${k.linkedTo ? `đang nối với ${k.linkedTo}` : "chưa nối với em nào"}`);
+  for (const k of kids) {
+    const name = k.matches.length === 1 ? `tên khớp ${k.matches[0]}` : k.matches.length === 0 ? "tên không khớp em nào" : `tên khớp nhiều em (${k.matches.join(", ")})`;
+    console.log(`  - Tài khoản con số ${k.n}: ${name}; ${k.linkedTo ? `đang nối với ${k.linkedTo}` : "chưa nối với em nào"}`);
+  }
 }
 
 async function rehearse(client: Client, ensure: EnsureUser) {
+  for (const l of (await listLearners(client)).filter((x) => x.is_test && x.last_kind === "merge")) {
+    printReport("Hoàn tác lần diễn tập dở dang", await runChange(client, "revert", l, null, "Diễn tập B2: hoàn tác lần dở dang"));
+  }
   const tests = (await listLearners(client)).filter((l) => l.is_test && l.link === "english");
   if (tests.length === 0) throw new Error("Gia đình thử không có em nào đang dùng tài khoản riêng của English để diễn tập.");
   console.log(`DIỄN TẬP trên gia đình thử (${tests.length} em):`);
@@ -99,12 +108,18 @@ async function rehearse(client: Client, ensure: EnsureUser) {
 }
 
 async function merge(client: Client) {
-  if (process.env.CONFIRM !== "GOP") throw new Error('Chưa gộp: ô xác nhận phải là GOP.');
+  if (process.env.CONFIRM !== "GOP") throw new Error("Chưa gộp: ô xác nhận phải là GOP.");
+  if (process.env.ENGLISH_UNDER_LAUNCHER !== "true") {
+    throw new Error(
+      "Chưa gộp: English chưa chạy dưới địa chỉ Launcher (/tieng-anh). Gộp bây giờ thì con không đăng nhập được English. " +
+        "Khi PR /tieng-anh và cửa vào của Launcher đã lên, đặt biến ENGLISH_UNDER_LAUNCHER=true (Settings → Variables) rồi chạy lại.",
+    );
+  }
   const learner = findLearner(await listLearners(client), requireEnv("LEARNER"), false);
   if (learner.link === "launcher") throw new Error(`${learner.alias} đã dùng tài khoản Launcher rồi — không làm gì.`);
-  const kid = findLauncherChild(await listLauncherChildren(client), requireEnv("LAUNCHER_CHILD"));
-  if (kid.linkedTo) throw new Error(`Tài khoản Launcher "${kid.login}" đã nối với ${kid.linkedTo}.`);
-  console.log(`GỘP THẬT: ${learner.alias} → tài khoản Launcher "${kid.login}" (${short(kid.userId)}…)`);
+  const kid = findLauncherChildFor(await listLauncherChildren(client), learner);
+  if (kid.linkedTo) throw new Error(`Tài khoản con số ${kid.n} trong Launcher đã nối với ${kid.linkedTo}.`);
+  console.log(`GỘP THẬT: ${learner.alias} → tài khoản con số ${kid.n} trong Launcher (${short(kid.userId)}…)`);
   printReport("Gộp", await runChange(client, "merge", learner, kid.userId, "Gộp vào tài khoản Launcher"));
   console.log("KẾT QUẢ: ĐÃ GỘP. Con đăng nhập Launcher rồi mở English; muốn quay lại: chạy chế độ revert.");
 }

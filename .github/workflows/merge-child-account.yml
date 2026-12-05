@@ -4,12 +4,16 @@ name: Merge child account
 # Công cụ: scripts/merge-child-account.ts; SQL: db/migrations/0050_account_merge.sql (phải áp trước).
 #   list      chỉ đọc: các em đang nối tài khoản nào, tên các tài khoản con trong Launcher.
 #   rehearse  DIỄN TẬP trên gia đình THỬ (gộp → kiểm → hoàn tác → kiểm). Không đụng em thật.
-#   merge     GỘP THẬT một em (gõ GOP). Chỉ chạy khi "Weekly backup (encrypted)" đã chạy XANH trong 24 giờ qua.
+#   merge     GỘP THẬT một em (gõ GOP) vào tài khoản con DUY NHẤT của Launcher có tên khớp tên em. Chỉ chạy khi:
+#             (1) biến ENGLISH_UNDER_LAUNCHER = true (English đã chạy dưới /tieng-anh, Launcher đã mở cửa vào), và
+#             (2) "Weekly backup (encrypted)" đã chạy XANH trong 24 giờ qua.
 #   revert    HOÀN TÁC lần gộp mới nhất của một em (gõ HOANTAC).
 # Mỗi thay đổi là một transaction: dữ liệu của em phải y nguyên, tài khoản mới phải thấy em, tài khoản cũ không thấy; sai → hủy hết.
 # Log không in email, mật khẩu hay mã tài khoản đầy đủ (repo công khai nên log ai cũng đọc được).
 #
-# Secrets: DATABASE_URL; rehearse thêm SUPABASE_SERVICE_ROLE_KEY (tạo tài khoản diễn tập). Variables: NEXT_PUBLIC_SUPABASE_URL.
+# Chỉ chạy từ nhánh main (code đã được bố mẹ gộp), không chạy từ nhánh phụ.
+# Secrets: DATABASE_URL; rehearse thêm SUPABASE_SERVICE_ROLE_KEY (tạo tài khoản diễn tập).
+# Variables: NEXT_PUBLIC_SUPABASE_URL; ENGLISH_UNDER_LAUNCHER (đặt true khi được phép gộp thật).
 
 on:
   workflow_dispatch:
@@ -21,10 +25,6 @@ on:
         default: list
       learner:
         description: 'Em nào (An / Nguyên) — cho merge và revert'
-        required: false
-        default: ''
-      launcher_child:
-        description: 'Tên tài khoản con trong Launcher (xem ở chế độ list) — chỉ cho merge'
         required: false
         default: ''
       confirm:
@@ -42,6 +42,7 @@ concurrency:
 
 jobs:
   run:
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -89,7 +90,7 @@ jobs:
           # Inputs go through env (never interpolated into the shell script) and are validated by the script.
           MODE: ${{ inputs.mode }}
           LEARNER: ${{ inputs.learner }}
-          LAUNCHER_CHILD: ${{ inputs.launcher_child }}
+          ENGLISH_UNDER_LAUNCHER: ${{ vars.ENGLISH_UNDER_LAUNCHER }}
           CONFIRM: ${{ inputs.confirm }}
         run: |
           set -uo pipefail

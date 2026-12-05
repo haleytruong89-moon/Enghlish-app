@@ -67,7 +67,7 @@ describe("0050: merge a child's English account into the Launcher account", () =
     plainAccount = await createAuthUser(db.client, "rehearsal-an@example.com");
     await q(
       `insert into public.profiles(id, family_id, role, display_name) values
-         ($1, $4, 'parent', 'Bố mẹ'), ($2, $4, 'child', 'An'), ($3, $4, 'child', 'Nguyên'), ($5, $6, 'child', 'Bạn')`,
+         ($1, $4, 'parent', 'Bố mẹ'), ($2, $4, 'child', 'Dang An'), ($3, $4, 'child', 'Hanh Nguyễn'), ($5, $6, 'child', 'Ban An')`,
       [users.parent, launcherAn, launcherNguyen, fam, otherFamilyChild, other],
     );
     // Short login name of An's old English account (the real tool writes it with the family).
@@ -87,6 +87,9 @@ describe("0050: merge a child's English account into the Launcher account", () =
       expect((await code(merge(REAL_LEARNER_AN_ID, plainAccount)))?.message).toMatch(/not_launcher_child/);
       expect((await code(merge(REAL_LEARNER_AN_ID, users.parent)))?.message).toMatch(/account_taken/);
       expect((await code(merge(REAL_LEARNER_AN_ID, otherFamilyChild)))?.message).toMatch(/other_family/);
+      // Review 05/12: the sibling's Launcher account is in the same family, so only the name tells them apart.
+      expect((await code(merge(REAL_LEARNER_AN_ID, launcherNguyen)))?.message).toMatch(/other_child/);
+      expect((await code(merge(REAL_LEARNER_NGUYEN_ID, launcherAn)))?.message).toMatch(/other_child/);
       expect((await code(merge(REAL_LEARNER_AN_ID, users.studentAn)))?.message).toMatch(/already_linked/);
       expect((await code(merge(REAL_LEARNER_AN_ID, randomUUID())))?.message).toMatch(/no_account/);
       expect((await code(merge(randomUUID(), launcherAn)))?.code).toBe("P0002");
@@ -105,6 +108,20 @@ describe("0050: merge a child's English account into the Launcher account", () =
         expect((await errorAs(db.client, role, users.parent, "select english.eng_revert_student_account($1)", [REAL_LEARNER_AN_ID]))?.code).toBe("42501");
         expect((await errorAs(db.client, role, users.parent, "select * from english.account_merges"))?.code).toBe("42501");
       }
+    });
+
+    it("names are compared word by word, without accents or case", async () => {
+      const key = async (t: string) => (await one<{ k: string }>("select english.eng_name_key($1) as k", [t])).k;
+      expect(await key("  Hạnh   NGUYỄN ")).toBe("hanh nguyen");
+      expect(await key("Đặng An")).toBe("dang an");
+      const m = async (user: string, alias: string) => (await one<{ m: boolean }>("select english.eng_launcher_name_matches($1, $2) as m", [user, alias])).m;
+      expect(await m(launcherNguyen, "Nguyên")).toBe(true);
+      expect(await m(launcherAn, "An")).toBe(true);
+      expect(await m(launcherAn, "Nguyên")).toBe(false);
+      await q("update public.profiles set display_name = 'Dang Anh' where id = $1", [launcherAn]);
+      expect(await m(launcherAn, "An")).toBe(false); // "Anh" is not "An"
+      await q("update public.profiles set display_name = 'Dang An' where id = $1", [launcherAn]);
+      expect(await m(plainAccount, "An")).toBe(false);
     });
 
     it("undo with no merge is refused", async () => {
@@ -136,6 +153,11 @@ describe("0050: merge a child's English account into the Launcher account", () =
       expect(seenByNew.map((r) => r.id)).toEqual([REAL_LEARNER_AN_ID]);
       const seenByOld = await rowsAs<{ id: string }>(db.client, "authenticated", users.studentAn, "select id from english.learners");
       expect(seenByOld).toEqual([]);
+    });
+
+    it("the Launcher account can no longer be deleted while it holds the child (it would cut the child off their work)", async () => {
+      expect((await code(q("delete from auth.users where id = $1", [launcherAn])))?.code).toBe("23503");
+      expect(await userOf(REAL_LEARNER_AN_ID)).toBe(launcherAn);
     });
 
     it("one Launcher account can hold only one child", async () => {
@@ -192,7 +214,9 @@ describe("0050: merge a child's English account into the Launcher account", () =
       const r = run({ MODE: "list" });
       expect(r.ok).toBe(true);
       expect(r.out).toContain("An (thử)");
-      expect(r.out).toMatch(/- an: đang nối với An/);
+      expect(r.out).toMatch(/Tài khoản con số \d: tên khớp An; đang nối với An/);
+      expect(r.out).toMatch(/Tài khoản con số \d: tên khớp Nguyên; chưa nối với em nào/);
+      expect(r.out).not.toMatch(/Dang|Hanh|study-launcher/);
       expect(r.out).not.toContain("@");
       expect(r.out).not.toContain(launcherAn);
       expect(await q("select * from english.account_merges order by id")).toEqual(before);
@@ -209,27 +233,43 @@ describe("0050: merge a child's English account into the Launcher account", () =
       expect(r.out).not.toContain("@");
     });
 
+    it("rehearse first undoes a rehearsal left half-done (merged, never reverted)", async () => {
+      const old = await userOf(test.learners.an);
+      await merge(test.learners.an, await createAuthUser(db.client, "rehearsal-left@example.com"));
+      const r = run({ MODE: "rehearse" });
+      expect(r.out).toContain("Hoàn tác lần diễn tập dở dang");
+      expect(r.out).toContain("KẾT QUẢ: ĐẠT");
+      expect(await userOf(test.learners.an)).toBe(old);
+    });
+
     it("merge needs CONFIRM=GOP; revert needs CONFIRM=HOANTAC; then both work with names typed loosely", async () => {
       expect(run({ MODE: "revert", LEARNER: "an", CONFIRM: "yes" }).ok).toBe(false);
       const undo = run({ MODE: "revert", LEARNER: "an", CONFIRM: "HOANTAC" });
       expect(undo.out).toContain("ĐÃ HOÀN TÁC");
       expect(await userOf(REAL_LEARNER_AN_ID)).toBe(users.studentAn);
 
-      expect(run({ MODE: "merge", LEARNER: "Nguyen", LAUNCHER_CHILD: "nguyen", CONFIRM: "" }).ok).toBe(false);
+      expect(run({ MODE: "merge", LEARNER: "Nguyen", CONFIRM: "", ENGLISH_UNDER_LAUNCHER: "true" }).ok).toBe(false);
+      const early = run({ MODE: "merge", LEARNER: "Nguyen", CONFIRM: "GOP" });
+      expect(early.ok).toBe(false);
+      expect(early.out).toContain("ENGLISH_UNDER_LAUNCHER");
       expect(await userOf(REAL_LEARNER_NGUYEN_ID)).toBe(users.studentNguyen);
-      const m = run({ MODE: "merge", LEARNER: "Nguyen", LAUNCHER_CHILD: "nguyen", CONFIRM: "GOP" });
+      const m = run({ MODE: "merge", LEARNER: "Nguyen", CONFIRM: "GOP", ENGLISH_UNDER_LAUNCHER: "true" });
       expect(m.out).toContain("ĐÃ GỘP");
       expect(m.out).toContain("trước = sau");
       expect(await userOf(REAL_LEARNER_NGUYEN_ID)).toBe(launcherNguyen);
     });
 
-    it("refuses a Launcher account already linked, and a child already merged", async () => {
-      const r1 = run({ MODE: "merge", LEARNER: "An", LAUNCHER_CHILD: "nguyen", CONFIRM: "GOP" });
+    it("refuses a child already merged, and a name that two Launcher accounts carry (no guessing)", async () => {
+      const r1 = run({ MODE: "merge", LEARNER: "Nguyên", CONFIRM: "GOP", ENGLISH_UNDER_LAUNCHER: "true" });
       expect(r1.ok).toBe(false);
-      expect(r1.out).toContain("đã nối với Nguyên");
-      const r2 = run({ MODE: "merge", LEARNER: "Nguyên", LAUNCHER_CHILD: "an", CONFIRM: "GOP" });
+      expect(r1.out).toContain("đã dùng tài khoản Launcher");
+      const fam = (await one<{ f: string }>("select family_id as f from public.profiles where id = $1", [launcherAn])).f;
+      const twin = await createAuthUser(db.client, "an-khang@study-launcher.local");
+      await q("insert into public.profiles(id, family_id, role, display_name) values ($1, $2, 'child', 'An Khang')", [twin, fam]);
+      const r2 = run({ MODE: "merge", LEARNER: "An", CONFIRM: "GOP", ENGLISH_UNDER_LAUNCHER: "true" });
       expect(r2.ok).toBe(false);
-      expect(r2.out).toContain("đã dùng tài khoản Launcher");
+      expect(r2.out).toContain("đang có 2");
+      expect(await userOf(REAL_LEARNER_AN_ID)).toBe(users.studentAn);
     });
   });
 });

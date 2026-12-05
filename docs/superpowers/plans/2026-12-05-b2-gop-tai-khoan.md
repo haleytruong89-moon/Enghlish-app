@@ -21,9 +21,10 @@ Ngày gộp thật: chưa chốt (đề xuất sau thi HK1, buổi tối con kh�
 ## PR1 · `feature/b2-gop-tai-khoan` (SQL `0050`)
 
 - `account_merges` (chỉ thêm, chỉ chủ sở hữu đọc/ghi): mỗi lần gộp / hoàn tác một dòng.
-- `eng_merge_student_account(learner, tài khoản mới, ghi chú)`: em thật → chỉ tài khoản **con** của Launcher **cùng nhà** (một phụ huynh của em ở English là phụ huynh của đúng gia đình Launcher đó); em thử → chỉ tài khoản **không** phải Launcher (dữ liệu thử không bao giờ lên Launcher). Tắt tên đăng nhập ngắn của tài khoản cũ.
+- `eng_merge_student_account(learner, tài khoản mới, ghi chú)`: em thật → chỉ tài khoản **con** của Launcher **cùng nhà** (một phụ huynh của em ở English là phụ huynh của đúng gia đình Launcher đó) **và tên Launcher có đúng chữ tên em** (review 05/12: chặn gộp An vào tài khoản của Nguyên); em thử → chỉ tài khoản **không** phải Launcher (dữ liệu thử không bao giờ lên Launcher). Tắt tên đăng nhập ngắn của tài khoản cũ.
+- `members.user_id` → `auth.users`: `on delete restrict` (trước là cascade: xóa tài khoản con bên Launcher sẽ âm thầm cắt em khỏi bài).
 - `eng_revert_student_account(learner)`: quay lại lần gộp mới nhất, bật lại đúng các tên đã tắt.
-- Công cụ `scripts/merge-child-account.ts` (`npm run db:merge-account`) + workflow **"Merge child account"**: `list` · `rehearse` · `merge` (gõ `GOP`, cần bản sao lưu xanh trong 24 giờ) · `revert` (gõ `HOANTAC`). Mỗi thay đổi một transaction; số dòng dữ liệu của em trước = sau, tài khoản mới thấy em, tài khoản cũ không thấy; sai → hủy hết.
+- Công cụ `scripts/merge-child-account.ts` (`npm run db:merge-account`) + workflow **"Merge child account"** (chỉ từ `main`): `list` · `rehearse` (tự hoàn tác lần diễn tập dở dang trước) · `merge` (gõ `GOP`; tự chọn tài khoản con có tên khớp; cần bản sao lưu xanh trong 24 giờ và biến `ENGLISH_UNDER_LAUNCHER=true`) · `revert` (gõ `HOANTAC`). Log không in email, tên đầy đủ hay mã tài khoản đầy đủ. Mỗi thay đổi một transaction; số dòng dữ liệu của em trước = sau, tài khoản mới thấy em, tài khoản cũ không thấy; sai → hủy hết.
 - Test: `tests/db/accountMerge.test.ts`.
 
 ## PR2 · `feature/h4-launcher-views` (SQL `0051`)
@@ -42,4 +43,4 @@ Ngày gộp thật: chưa chốt (đề xuất sau thi HK1, buổi tối con kh�
 2. "Merge child account" → `rehearse` (diễn tập trên gia đình thử) → phải ĐẠT.
 3. "Weekly backup (encrypted)" chạy tay → xanh, có "Restore check PASSED" (diễn tập khôi phục: khôi phục vào Postgres tạm và so số dòng từng bảng).
 4. PR3 lên production + Project C bật `/tieng-anh`.
-5. Buổi tối gộp: `list` → `merge` An → con đăng nhập Launcher, mở `/tieng-anh`, thấy đủ bài cũ → `merge` Nguyên. Lỗi → `revert`.
+5. Đặt biến `ENGLISH_UNDER_LAUNCHER=true` (GitHub → Settings → Variables). Buổi tối gộp: `list` → `merge` An → con đăng nhập Launcher, mở `/tieng-anh`, thấy đủ bài cũ → `merge` Nguyên. Lỗi → `revert`.
