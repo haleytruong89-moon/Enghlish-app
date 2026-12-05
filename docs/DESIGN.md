@@ -796,3 +796,9 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - `lib/student/myProgress.ts`: `buildMyProgress(weekFacts, titleOf)` → 5 tuần (tuần này + 4 tuần trước; `eng_week_facts_of` luôn giữ ≥ 28 ngày trước thứ Hai tuần này) với số bài đếm như mục tiêu tuần (`countsByWeek`, `weekResult`) + Unit lấy từ `journey.nodes` (trạng thái đã gộp như núi, gồm "Đang học" tự động L2): đang học, rồi đã xong có `doneOn` trong 5 tuần; bỏ Unit bỏ qua; tối đa 6. Đồng hồ = `facts.now` của database.
 - `components/student/journey/MyProgressCard.tsx` trên `JourneyView`.
 
+### 19.49. Tiến bộ: khoảng thời gian + bài giấy / link / đọc (PL4, không SQL)
+
+- `lib/results/overview.ts`: `RangeKey` 4w · 12w · year; `overviewRange` (năm học từ 01/09, không có khoảng trước), `worksInRange`; `buildOverview(..., range)` (mặc định 4w như cũ). Trang Tiến bộ truyền `byTag(worksInRange(...))` để mục kiến thức theo khoảng; `?range=` sai → 4w.
+- `lib/offapp/{load,view}.ts`: đọc (admin, sau cổng `tutorwork:read`) **mọi dòng** của em, không lọc ngày: `submissions`, `results` **có `attempt_id is null`** (bỏ kết quả Studio, đã ở tỉ lệ đúng), `reading_reports`, cùng `tutorwork_settings.reading_min_questions` (mặc định 4). `buildOffApp` chọn dòng hiện hành của mỗi chuỗi **trước** khi lọc khoảng (sửa ngày ra ngoài khoảng thì dòng cũ không hiện lại); đếm bài khác nhau con tự nộp / người lớn nộp thay (bài con đã từng nộp thì không tính "nộp thay"); tổng chỉ lần làm đầu **không gợi ý** (bài có gợi ý liệt kê riêng, đếm `hinted`); dòng đọc dưới ngưỡng có `thin`. Hiển thị ở `OverviewView` (phần riêng, không vào tỉ lệ đúng).
+- `lib/family/load.ts`: thẻ Cả nhà truyền mục kiến thức của 4 tuần (`worksInRange(..., overviewRange("4w"))`) để "Cần luyện thêm" khớp Tiến bộ.
+
