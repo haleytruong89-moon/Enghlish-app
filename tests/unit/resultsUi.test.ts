@@ -5,13 +5,14 @@ import { ActionCards, cardText } from "@/components/results/ActionCards";
 import { HandledList } from "@/components/results/HandledList";
 import { parseResultTab, ResultsView } from "@/components/results/ResultsView";
 import { StudioAssignedTable } from "@/components/studio/StudioAssignedTable";
-import { fallbackLabels, resultsCopy as c } from "@/lib/copy/vi";
+import { fallbackLabels, offAppCopy, resultsCopy as c } from "@/lib/copy/vi";
 import type { ActionCard } from "@/lib/results/actions";
 import { byTag, byUnit, scoreWork, type ItemRow } from "@/lib/results/score";
 import type { StudioAssignedRow } from "@/lib/studio/assigned";
 import { OverviewView } from "@/components/results/OverviewView";
 import { FirstTryChart } from "@/components/results/FirstTryChart";
 import type { Overview } from "@/lib/results/overview";
+import type { OffAppView } from "@/lib/offapp/view";
 import { buildOverview } from "@/lib/results/overview";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {}, push: () => {} }) }));
@@ -121,6 +122,7 @@ describe("Bài đã giao: provisional score", () => {
 });
 
 const ov = (over: Partial<Overview> = {}): Overview => ({
+  range: { key: "4w", start: "2026-10-30", prevStart: "2026-10-02" },
   sent: { now: 7, before: 3 }, firstTry: { now: 55, before: 49, diff: 6 }, waiting: { works: 5, oldestDays: 11 },
   main: { title: "Destination B2", currentCode: "U15", currentTitle: "Unit 15", done: 14, total: 26 },
   points: [{ instanceId: "i1", episodeId: "e1", title: "Unit 15 · Bài 1", unitKey: "U15", day: "2026-11-24", pct: 41, correct: 16, decided: 39 }, { instanceId: "i2", episodeId: null, title: "Unit 15 · Bài 2", unitKey: "U15", day: "2026-11-26", pct: 58, correct: 7, decided: 12 }],
@@ -132,8 +134,8 @@ describe("Tiến bộ › Tổng quan (hướng B)", () => {
   it("four tiles with their words; the change in % points", () => {
     const h = render(ov());
     for (const id of ["tile-sent", "tile-firsttry", "tile-waiting", "tile-unit"]) expect(h).toContain(`data-testid="${id}"`);
-    expect(h).toContain(c.overview.sentBefore(3));
-    expect(h).toContain(c.overview.diff(6));
+    expect(h).toContain(c.overview.sentBeforeIn("4 tuần", 3));
+    expect(h).toContain(c.overview.diffIn("4 tuần", 6));
     expect(h).toContain(c.overview.oldest(11));
     expect(h).toContain(c.overview.unitDone(14, 26));
     expect(h).toContain("Dạng từ");
@@ -162,3 +164,32 @@ describe("Tiến bộ › Tổng quan (hướng B)", () => {
     expect(parseResultTab("work")).toBe("overview");
   });
 });
+
+describe("PL4: the period and the paper / link / reading part of Tổng quan", () => {
+  const render = (o: Overview, offApp?: OffAppView | null) =>
+    renderToStaticMarkup(createElement(OverviewView, { learnerId: "L1", overview: o, works: [], units: [], tagLabels: { t1: "Dạng từ", r1: "Ý chính" }, offApp }));
+  it("three period chips; the school year has no comparison line", () => {
+    const h = render(ov({ range: { key: "year", start: "2026-09-01", prevStart: null }, sent: { now: 7, before: null }, firstTry: { now: 55, before: null, diff: null } }));
+    expect(h).toContain('data-testid="range-4w"');
+    expect(h).toContain('href="/learners/L1/progress?range=12w"');
+    expect(h).toMatch(/aria-current="page"[^>]*data-testid="range-year"/);
+    expect(h).toContain(c.overview.sentIn("năm học"));
+    expect(h).not.toContain("trước đó");
+  });
+  it("the part of its own: sends, quick results (x/y), monthly reading; never in the % above", () => {
+    const view: OffAppView = {
+      sends: { child: 2, adult: 1 },
+      results: [{ id: "r", title: "Link U5", takenOn: "2026-12-01", correct: 8, total: 10, test: false, retry: false, supersedes: null }],
+      total: { correct: 8, total: 10, n: 1 },
+      reports: [{ id: "m", month: "2026-11-01", source: "TOMO", rows: [{ tag: "r1", questions: 30, pct: 72 }], supersedes: null }],
+    };
+    const h = render(ov(), view);
+    expect(h).toContain(offAppCopy.sends(2, 1));
+    expect(h).toContain(offAppCopy.resultLine("Link U5", "01/12", 8, 10));
+    expect(h).toContain(offAppCopy.readingRow("Ý chính", 72, 30));
+    expect(h).toContain(offAppCopy.note);
+    expect(render(ov(), null)).toContain(offAppCopy.unavailable);
+    expect(render(ov())).not.toContain('data-testid="overview-offapp"'); // not loaded on this page
+  });
+});
+

@@ -2044,6 +2044,14 @@ export const resultsCopy = {
   tabsLabel: "Xem kết quả theo",
   tabs: { overview: "Tổng quan", unit: "Theo Unit", tag: "Mục kiến thức", levels: "Cấp và kỹ năng" },
   overview: {
+    /** PL4: the period chips of Tổng quan (school year from 01/09, parent chose 05/12). */
+    rangeLabel: "Khoảng thời gian",
+    ranges: { "4w": "4 tuần", "12w": "12 tuần", year: "Cả năm học (từ 01/09)" } as Record<string, string>,
+    rangeShort: { "4w": "4 tuần", "12w": "12 tuần", year: "năm học" } as Record<string, string>,
+    sentIn: (r: string) => `Bài trên app · ${r}`,
+    firstTryIn: (r: string) => `Đúng lần đầu · ${r}`,
+    sentBeforeIn: (r: string, n: number) => `${r} trước đó: ${n}`,
+    diffIn: (r: string, d: number) => (d === 0 ? `bằng ${r} trước đó` : `${d > 0 ? "tăng" : "giảm"} ${Math.abs(d)} điểm % so với ${r} trước đó`),
     sent: "Bài trên app · 4 tuần",
     sentBefore: (n: number) => `4 tuần trước: ${n}`,
     firstTry: "Đúng lần đầu · 4 tuần",
@@ -2051,7 +2059,8 @@ export const resultsCopy = {
     waiting: "Chờ chấm",
     waitingWorks: (n: number) => `${n} bài`,
     oldest: (d: number) => (d === 0 ? "bài trên app nộp hôm nay" : `bài trên app chờ lâu nhất ${d} ngày`),
-    sentNote: "Bài trên app được đo (lần làm đầu). Bài giấy / link xem ở Bài tập.",
+    sentNote: "Bài trên app được đo (lần làm đầu). Bài giấy, bài link và bài đọc ở phần riêng bên dưới, không cộng vào tỉ lệ đúng.",
+    tagsIn: (r: string) => `Mục kiến thức · ${r}`,
     unitsEmpty: "Chưa có bài nào gắn Unit.",
     tagLine: (name: string, p: string) => `${name} ${p}`,
     unit: "Đang học",
@@ -4348,5 +4357,25 @@ export const childTourCopy = {
     journey: { title: "Hành trình", body: "Mục tiêu tuần, chuỗi tuần và những điều bạn đã làm được." },
     end: { title: "Xem lại khi cần", body: "Quên chỗ nào thì bấm “Hướng dẫn” ở đây. Chúc bạn học vui!" },
   },
+} as const;
+
+// PL4 (audit 01/12, parent chose 05/12): paper / link / reading work on Tiến bộ › Tổng quan — a part of its own, never mixed into the
+// first-try rate of app work (a different measure: entered by an adult, or a monthly reading report). Adults only.
+export const offAppCopy = {
+  title: (r: string) => `Bài giấy, bài link, bài đọc · ${r}`,
+  note: "Đo khác bài trên app (người lớn ghi điểm hoặc nhập báo cáo), nên để riêng, không cộng vào tỉ lệ đúng ở trên.",
+  sends: (child: number, adult: number) => `Con tự nộp ${child} bài giấy / link${adult ? ` · người lớn nộp thay ${adult} bài` : ""}`,
+  resultsTitle: "Bài đã ghi điểm nhanh",
+  resultLine: (title: string, day: string, correct: number, total: number) => `${day} · ${title} · đúng ${correct}/${total} câu`,
+  resultsTotal: (correct: number, total: number, n: number) => `Cộng ${n} bài: đúng ${correct}/${total} câu`,
+  resultsEmpty: "Chưa có bài nào được ghi điểm nhanh trong khoảng này.",
+  sourceTest: "bài kiểm tra",
+  retry: "làm lại",
+  readingTitle: "Kỹ năng đọc (báo cáo tháng)",
+  readingMonth: (mm: string, source: string) => `Tháng ${mm} · ${source}`,
+  readingRow: (label: string, pct: number, n: number) => `${label} ${pct}% (${n} câu)`,
+  readingEmpty: "Chưa có báo cáo kỹ năng đọc trong khoảng này.",
+  unavailable: "Chưa đọc được phần này. Tải lại trang.",
+  more: (n: number) => `và ${n} bài khác`,
 } as const;
 

@@ -791,3 +791,8 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - `StudentTabs` vẽ 4 mục (`nav-today` · `nav-mine` · `nav-lookup` · `nav-journey`); `StudentSubTabs` vẽ công tắc hai phần ở đầu trang (`nav-seen` · `nav-done`, `nav-tutor` · `nav-notebook`). Dấu "Mới" trên mục khi ở ngoài nhóm, trên công tắc khi ở trong nhóm.
 - `components/tour/ChildTour.tsx` + `lib/tour/childSteps.ts` (khóa máy theo từng con `eos.childTour.v1.<learnerId>.seen`): `GuidedTour` thêm `showStepCount` (tắt cho con: màn của con không có số ngoài số việc) và đặt khung PHÍA TRÊN chỗ được chỉ khi chỗ đó ở nửa dưới màn hình (thanh dưới của con). `StudentDeskShell` có `tour` (tắt ở Player và trang nộp bài) và `pageSwitch` (tắt ở trang chi tiết có nút quay lại).
 
+### 19.49. Tiến bộ: khoảng thời gian + bài giấy / link / đọc (PL4, không SQL)
+
+- `lib/results/overview.ts`: `RangeKey` 4w · 12w · year; `overviewRange` (năm học từ 01/09, không có khoảng trước), `worksInRange`; `buildOverview(..., range)` (mặc định 4w như cũ). Trang Tiến bộ truyền `byTag(worksInRange(...))` để mục kiến thức theo khoảng; `?range=` sai → 4w.
+- `lib/offapp/{load,view}.ts`: đọc (admin, sau cổng `tutorwork:read`) `submissions`, `results` (dòng hiện hành, `taken_on` trong khoảng), `reading_reports` (dòng hiện hành, tháng trong khoảng); `buildOffApp` đếm bài khác nhau con tự nộp / người lớn nộp thay, tổng điểm nhanh chỉ lần làm đầu. Hiển thị ở `OverviewView` (phần riêng, không vào tỉ lệ đúng).
+

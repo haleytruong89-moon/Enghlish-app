@@ -31,4 +31,15 @@ test.describe("activity and week summary", () => {
     expect((await page.goto("/week?w=2026-02-30"))?.status()).toBe(404);
     expect((await page.goto(`/learners/${LEARNER_IDS.an}/activity?to=nope`))?.status()).toBe(404);
   });
+  test("PL4: Tiến bộ › Tổng quan has the three periods and the paper / link / reading part", async ({ page }) => {
+    await loginAs(page, "parent");
+    await page.goto(`/learners/${LEARNER_IDS.nguyen}/progress`);
+    await expect(page.getByTestId("range-4w")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("overview-offapp")).toBeVisible();
+    await page.getByTestId("range-year").click();
+    await expect(page).toHaveURL(/range=year$/);
+    await expect(page.getByTestId("results-overview")).toHaveAttribute("data-range", "year");
+    await expect(page.getByTestId("overview-offapp")).toBeVisible();
+  });
 });
+

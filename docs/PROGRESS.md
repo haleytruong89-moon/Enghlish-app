@@ -2539,3 +2539,14 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 
 **Cách thử trên preview:** đăng nhập An (thử) trên điện thoại → thanh dưới 4 mục (trên iPad / laptop là cột trái); hướng dẫn tự mở lần đầu. Bấm "Bài của mình" → công tắc "Đã xem · Đã làm"; bấm "Tra từ" → "Gia sư · Sổ tay".
 
+## PL4 · Tiến bộ: chọn khoảng thời gian + phần bài giấy, bài link, bài đọc (05/12/2026)
+
+**Không có SQL**, không AI (audit 01/12 PL4; phụ huynh chọn 05/12: "cả năm học từ 01/09", bài giấy / link / đọc là **phần riêng, không trộn vào tỉ lệ đúng**).
+
+| Điều | Sau sửa |
+|---|---|
+| Khoảng thời gian | Tiến bộ › Tổng quan có 3 nút: **4 tuần** (mặc định) · **12 tuần** · **Cả năm học (từ 01/09)**. Hai nút đầu so với cùng độ dài ngay trước đó; năm học không so. Số bài trên app, đúng lần đầu và **mục kiến thức yếu / mạnh nhất** theo khoảng đã chọn (trước đây mục kiến thức tính trên mọi bài). Biểu đồ vẫn là 20 bài gần nhất. |
+| Bài giấy, bài link, bài đọc | Phần riêng dưới biểu đồ: số bài giấy / link con tự nộp (và người lớn nộp thay), các bài đã "Ghi điểm nhanh" (đúng x/y câu, cộng các lần làm đầu), báo cáo kỹ năng đọc theo tháng. Ghi rõ: đo khác bài trên app nên không cộng vào tỉ lệ đúng. |
+
+**Cách thử:** phụ huynh thử → Tiến bộ của Nguyên (thử) → bấm "12 tuần", "Cả năm học"; xem phần "Bài giấy, bài link, bài đọc".
+
