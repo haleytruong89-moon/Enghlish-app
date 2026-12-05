@@ -2553,3 +2553,16 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 | Tài khoản cũ | **Không xóa** (xóa tài khoản cũ trước khi gộp sẽ xóa luôn dòng thành viên của em). Giữ ≥ 30 ngày. |
 
 **Việc phụ huynh làm sau khi gộp PR1:** áp `0050` (workflow "Apply database migrations") → Actions → **Merge child account** → `list` (mỗi em phải có đúng một "tài khoản con số …: tên khớp …") → `rehearse` → phải ra "KẾT QUẢ: ĐẠT". Gộp thật **chưa làm** cho tới khi có PR3 (`/tieng-anh`) và Launcher bật cửa vào (con đăng nhập Launcher bằng PIN, không nhớ mật khẩu email).
+
+## H4 · PR2: hai view cho Launcher + "phút đang làm" (05/12/2026)
+
+**CÓ SQL: `db/migrations/0051_launcher_views.sql`** (chỉ thêm; cần 0050 — gộp PR1 trước). Không AI. Màn của con không đổi gì nhìn thấy. Bàn giao cho Launcher: `docs/handover/2026-12-05-cho-launcher-b2-h4.md`.
+
+| Điều | Sau sửa |
+|---|---|
+| Phút đang làm (Q2) | Trang làm bài trên app gửi **một nhịp mỗi phút** khi con có thao tác (gõ, bấm, cuộn, chạm) trong 5 phút trước đó; để im quá 5′ thì thôi. Máy chủ ghi phút theo **giờ máy chủ**, một dòng mỗi (em, bài, phút) trong `activity_beats`. Chỉ giờ + mã bài, không nội dung. Con / người lớn không đọc được bảng này. Có trong "Xóa dữ liệu một em". |
+| Bài giấy / link (Q3) | Trang nộp gửi một nhịp (chỉ để giữ mã `nhiem_vu` của Launcher); báo **0 phút**. |
+| Kết quả (Q4) | Launcher chỉ nhận chữ "Đã nộp …", không điểm; `passed` = null. |
+| Hai view | `english.launcher_work_items`, `english.launcher_reports` đúng cột bàn giao; chỉ `service_role`; **chỉ con đã gộp** (trước khi gộp: rỗng; em thử không bao giờ ra). |
+
+**Việc phụ huynh làm sau khi gộp PR2:** áp `0051`. Không cần làm gì thêm cho tới buổi gộp thật.

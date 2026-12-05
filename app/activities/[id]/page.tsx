@@ -3,6 +3,7 @@ import { tutorInWorkEnabled } from "@/lib/tutor/config";
 import { notFound, redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { RevisionForm } from "@/components/revision/RevisionForm";
+import { ActivityBeat } from "@/components/student/ActivityBeat";
 import { ActivityNote } from "@/components/student/ActivityNote";
 import { SourceReader } from "@/components/student/SourceReader";
 import { TaskLines } from "@/components/student/TaskLines";
@@ -42,7 +43,10 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
             </header>
             <h1 className="text-lg font-bold">{revisionCopy.pageTitle}</h1>
             {rv.state === "todo" ? (
-              <RevisionForm revision={rv} />
+              <>
+                <ActivityBeat kind="activity" workId={id} />
+                <RevisionForm revision={rv} />
+              </>
             ) : (
               <section className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4" data-testid={`revision-${rv.state}`}>
                 <p role="status" className="text-[15px] font-semibold text-accent">
@@ -115,6 +119,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
       );
       return (
         <StudentDeskShell active="today" learnerId={base.learnerId} seenTimes={(base.seenFirst ?? []).map((r) => r.newsAt)} showTestBadge={base.isTest} tutorReady={base.tutorReady} tour={false} pageSwitch={false}>
+          {a.canSubmit ? <ActivityBeat kind="activity" workId={id} /> : null}
           {result || a.canSubmit ? (
             <Player key={id} activity={a} isTest={isTest} initialResult={result} sentAt={!result && last ? last.submittedAt : null} aside={aside} parts={parts} tutorInWork={tutorInWorkEnabled()} />
           ) : (
@@ -167,7 +172,10 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
           </div>
           <div className="flex flex-col gap-3.5">
             {a.canSubmit ? (
-              <WorkForm activity={a} />
+              <>
+                <ActivityBeat kind="activity" workId={id} />
+                <WorkForm activity={a} />
+              </>
             ) : (
               <section data-testid="already-submitted" className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
                 <p role="status" className="text-[15px] font-semibold text-accent">
