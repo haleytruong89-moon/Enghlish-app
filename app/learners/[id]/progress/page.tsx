@@ -31,7 +31,7 @@ export default async function ProgressPage({ params, searchParams }: { params: P
     loadResults(learner.id, today).catch((): ResultsData | null => null),
     loadTags(learner.trackId).catch(() => []),
     loadNeedCount(learner.id, today).catch(() => null),
-    tab === "overview" ? loadOffApp(learner.id, range.start) : Promise.resolve(undefined),
+    tab === "overview" ? loadOffApp(learner.id) : Promise.resolve(undefined),
   ]);
   const tagLabels = Object.fromEntries(tags.map((t) => [t.key, t.label]));
   return (

@@ -6,7 +6,8 @@ import { addDays } from "@/lib/inquiries/dates";
 import { loadAssignments } from "@/lib/practice/load";
 import { isOverdue } from "@/lib/practice/overdue";
 import { loadResults } from "@/lib/results/load";
-import { buildOverview } from "@/lib/results/overview";
+import { buildOverview, overviewRange, worksInRange } from "@/lib/results/overview";
+import { byTag } from "@/lib/results/score";
 import { sessionDays } from "@/lib/sessions/count";
 import { loadSessionFacts } from "@/lib/sessions/load";
 import { loadStudioAssigned } from "@/lib/studio/assignedLoad";
@@ -73,7 +74,7 @@ export async function loadFamilyCard(learner: LearnerSummary, today: string): Pr
     week: week && week.kind === "ok" ? buildWeekView(week.facts) : null,
     sends: recent,
     last,
-    overview: results ? buildOverview(results.works, results.tags, results.main, today, board?.counts.need ?? null) : null,
+    overview: results ? buildOverview(results.works, byTag(worksInRange(results.works, overviewRange("4w", today), today)), results.main, today, board?.counts.need ?? null) : null,
     assigned: board ? board.counts : null,
     overdue: board && studio ? overdueFacts(studio).overdue + board.practice.doing.filter((a) => isOverdue(a, today)).length : null,
     sessions: facts ? sessionDays(facts.notes, [], () => null, facts.marks) : null,

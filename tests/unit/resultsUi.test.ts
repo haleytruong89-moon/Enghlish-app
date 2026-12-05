@@ -145,7 +145,7 @@ describe("Tiến bộ › Tổng quan (hướng B)", () => {
     expect(h).toContain(c.overview.unknown);
     for (const id of ["tile-firsttry", "tile-waiting", "tile-unit"]) expect(h).toMatch(new RegExp(`data-testid="${id}"[\\s\\S]*?>—<`));
     expect(h).not.toContain(c.percent(0));
-    expect(h).not.toContain(c.overview.diff(0));
+    expect(h).not.toContain(c.overview.diffIn("4 tuần", 0));
   });
   it("the chart: one dot per work with an accessible label, the 50 / 80 lines labelled", () => {
     const h = renderToStaticMarkup(createElement(FirstTryChart, { points: ov().points }));
@@ -179,14 +179,22 @@ describe("PL4: the period and the paper / link / reading part of Tổng quan", (
   it("the part of its own: sends, quick results (x/y), monthly reading; never in the % above", () => {
     const view: OffAppView = {
       sends: { child: 2, adult: 1 },
-      results: [{ id: "r", title: "Link U5", takenOn: "2026-12-01", correct: 8, total: 10, test: false, retry: false, supersedes: null }],
+      results: [
+        { id: "r", title: "Link U5", takenOn: "2026-12-01", correct: 8, total: 10, test: false, retry: false, hint: false, supersedes: null },
+        { id: "h", title: "Link U6", takenOn: "2026-12-02", correct: 10, total: 10, test: false, retry: false, hint: true, supersedes: null },
+      ],
       total: { correct: 8, total: 10, n: 1 },
-      reports: [{ id: "m", month: "2026-11-01", source: "TOMO", rows: [{ tag: "r1", questions: 30, pct: 72 }], supersedes: null }],
+      hinted: 1,
+      reports: [{ id: "m", month: "2026-11-01", source: "TOMO", rows: [{ tag: "r1", questions: 30, pct: 72, thin: false }, { tag: "t1", questions: 2, pct: 100, thin: true }] }],
     };
     const h = render(ov(), view);
     expect(h).toContain(offAppCopy.sends(2, 1));
     expect(h).toContain(offAppCopy.resultLine("Link U5", "01/12", 8, 10));
     expect(h).toContain(offAppCopy.readingRow("Ý chính", 72, 30));
+    expect(h).toContain(offAppCopy.readingThin("Dạng từ", 2)); // under the threshold: no %, same rule as Kỹ năng đọc
+    expect(h).not.toContain("100%");
+    expect(h).toContain(`Link U6 · đúng 10/10 câu · ${offAppCopy.hinted}`);
+    expect(h).toContain(offAppCopy.hintedNote(1));
     expect(h).toContain(offAppCopy.note);
     expect(render(ov(), null)).toContain(offAppCopy.unavailable);
     expect(render(ov())).not.toContain('data-testid="overview-offapp"'); // not loaded on this page

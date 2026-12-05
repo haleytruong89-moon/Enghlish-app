@@ -102,14 +102,17 @@ function OffAppSection({ view, range, tagLabels }: { view: OffAppView | null; ra
                     {a.resultLine(x.title, ddmm(x.takenOn), x.correct, x.total)}
                     {x.test ? ` · ${a.sourceTest}` : ""}
                     {x.retry ? ` · ${a.retry}` : ""}
+                    {x.hint ? ` · ${a.hinted}` : ""}
                   </li>
                 ))}
               </ul>
               {view.results.length > SHOWN ? <p className="text-muted">{a.more(view.results.length - SHOWN)}</p> : null}
               {view.total.n > 0 ? <p className="mt-1 font-semibold" data-testid="offapp-total">{a.resultsTotal(view.total.correct, view.total.total, view.total.n)}</p> : null}
+              {view.hinted > 0 ? <p className="text-xs text-muted" data-testid="offapp-hinted">{a.hintedNote(view.hinted)}</p> : null}
             </>
           )}
           <h3 className="mt-3 font-semibold">{a.readingTitle}</h3>
+          <p className="text-xs text-muted">{a.readingNote}</p>
           {view.reports.length === 0 ? (
             <p className="text-muted">{a.readingEmpty}</p>
           ) : (
@@ -118,7 +121,10 @@ function OffAppSection({ view, range, tagLabels }: { view: OffAppView | null; ra
                 <li key={rep.id}>
                   <b>{a.readingMonth(`${rep.month.slice(5, 7)}/${rep.month.slice(0, 4)}`, rep.source)}</b>
                   {": "}
-                  {rep.rows.map((row) => a.readingRow(tagLabels[row.tag] ?? fallbackLabels.tag, row.pct, row.questions)).join(" · ")}
+                  {rep.rows.map((row) => {
+                    const label = tagLabels[row.tag] ?? fallbackLabels.tag;
+                    return row.thin ? a.readingThin(label, row.questions) : a.readingRow(label, row.pct, row.questions);
+                  }).join(" · ")}
                 </li>
               ))}
             </ul>
