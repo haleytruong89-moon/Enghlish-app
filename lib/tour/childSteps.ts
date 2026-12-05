@@ -2,7 +2,8 @@
 import { childTourCopy } from "@/lib/copy/vi";
 import type { TourStep } from "./steps";
 
-export const CHILD_TOUR_SEEN_KEY = "eos.childTour.v1.seen";
+/** Per child and device (two children may share an iPad): each sees the guide once on that device. */
+export const childTourSeenKey = (learnerId: string) => `eos.childTour.v1.${learnerId}.seen`;
 
 export function childTourSteps(tutorReady: boolean): TourStep[] {
   const s = childTourCopy.steps;

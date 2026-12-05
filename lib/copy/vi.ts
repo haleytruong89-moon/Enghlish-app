@@ -3562,7 +3562,7 @@ export const studentDeskCopy = {
   tabs: { today: "Hôm nay", tutor: "Gia sư", notebook: "Sổ tay", seen: "Đã xem", done: "Đã làm", journey: "Hành trình" },
   /** Đợt 5 (audit 01/12, CQ5 + D6): four main tabs; Đã xem + Đã làm and Gia sư + Sổ tay become the two halves of one tab. */
   groups: { today: "Hôm nay", mine: "Bài của mình", lookup: "Tra từ", journey: "Hành trình" },
-  subTabsLabel: "Chọn phần",
+  subTabsLabel: (group: string) => `Chọn phần của ${group}`,
   newBadge: "Mới",
   newCountAria: (n: number) => `${n} lời nhắn mới`,
   greeting: (alias: string) => `Chào ${alias}!`,
@@ -4341,7 +4341,7 @@ export const childTourCopy = {
   open: "Hướng dẫn",
   openLabel: "Xem lại hướng dẫn bàn học",
   steps: {
-    welcome: { title: "Chào bạn!", body: "Đây là bàn học của bạn. Mình chỉ nhanh những chỗ bạn hay dùng nhé. Bấm “Tiếp ›”." },
+    welcome: { title: "Chào bạn!", body: "Đây là bàn học của bạn. Cùng xem nhanh những chỗ bạn hay dùng nhé. Bấm “Tiếp ›”." },
     today: { title: "Hôm nay", body: "Việc cần làm hôm nay ở đây. Bấm vào một thẻ để làm bài trên app, hoặc chụp bài giấy để nộp." },
     mine: { title: "Bài của mình", body: `Bài bạn đã nộp (Đã làm) và lời ${tutorHonorific} góp ý (Đã xem). Có góp ý mới thì thấy chữ “Mới”.` },
     lookup: { title: "Tra từ", body: "Gặp từ lạ thì hỏi Gia sư. Từ nào muốn nhớ thì lưu vào Sổ tay để ôn." },

@@ -26,3 +26,16 @@ test("An: four main tabs, Bài của mình holds Đã xem + Đã làm, and the g
   await page.getByTestId("tour-done").click();
   await expect(page.getByTestId("tour")).toHaveCount(0);
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("the guide's card sits above the bottom bar, never on the tab it points at", async ({ page }) => {
+    await loginAs(page, "studentAn");
+    await page.getByTestId("child-tour-open").click();
+    await page.getByTestId("tour-next").click(); // → Hôm nay
+    await expect(page.getByTestId("tour-step-today")).toBeVisible();
+    const card = await page.getByTestId("tour-step-today").boundingBox();
+    const tab = await page.getByTestId("nav-today").boundingBox();
+    expect(card && tab && card.y + card.height <= tab.y).toBe(true);
+  });
+});

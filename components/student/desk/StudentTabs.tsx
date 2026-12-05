@@ -75,7 +75,7 @@ export function StudentSubTabs({ active, learnerId, seenTimes }: { active: DeskT
   const pages = PAGES_OF[GROUP_OF[active]];
   if (pages.length < 2) return null;
   return (
-    <nav aria-label={studentDeskCopy.subTabsLabel} data-testid="student-subnav" className="mb-4 inline-flex rounded-xl border border-line bg-white p-1">
+    <nav aria-label={studentDeskCopy.subTabsLabel(studentDeskCopy.groups[GROUP_OF[active]])} data-testid="student-subnav" className="mb-4 inline-flex rounded-xl border border-line bg-white p-1">
       {pages.map((p) => {
         const on = p === active;
         return (

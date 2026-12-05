@@ -13,6 +13,8 @@ export function StudentDeskShell({
   seenTimes,
   showTestBadge,
   tutorReady,
+  tour = true,
+  pageSwitch = true,
   children,
 }: {
   active: DeskTab;
@@ -21,6 +23,10 @@ export function StudentDeskShell({
   showTestBadge?: boolean;
   /** E2a: Gia sư + Sổ tay tabs (migration 0041 applied). */
   tutorReady?: boolean;
+  /** The child's guide (Đợt 5). Off on a work page (Player, nộp bài): it never opens on top of the work. */
+  tour?: boolean;
+  /** The two-page switch (Đã xem · Đã làm, Gia sư · Sổ tay). Off on a detail page that has its own back link. */
+  pageSwitch?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -29,12 +35,16 @@ export function StudentDeskShell({
       <div className="mx-auto flex w-full max-w-6xl flex-col md:flex-row">
         <StudentTabs active={active} learnerId={learnerId} seenTimes={seenTimes} tutorReady={tutorReady} />
         <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 md:pb-10" data-testid="student-desk">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <StudentSubTabs active={active} learnerId={learnerId} seenTimes={seenTimes} />
-            <span className="ml-auto">
-              <ChildTour tutorReady={tutorReady ?? false} />
-            </span>
-          </div>
+          {pageSwitch || tour ? (
+            <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+              {pageSwitch ? <StudentSubTabs active={active} learnerId={learnerId} seenTimes={seenTimes} /> : null}
+              {tour ? (
+                <span className="ml-auto">
+                  <ChildTour learnerId={learnerId} tutorReady={tutorReady ?? false} />
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           {children}
         </main>
       </div>

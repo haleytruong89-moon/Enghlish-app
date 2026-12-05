@@ -114,8 +114,11 @@ export function GuidedTour({ steps: given, seenKey, autoStart, afterSeen, openTe
   if (box) {
     const right = box.left + box.width + 16;
     const maxTop = Math.max(8, vh - cardH - 8);
+    const left = Math.max(8, Math.min(box.left, vw - CARD_W - 8));
     if (right + CARD_W <= vw - 8) pos = { top: Math.max(8, Math.min(box.top, maxTop)), left: right };
-    else pos = { top: Math.max(8, Math.min(box.top + box.height + 12, maxTop)), left: Math.max(8, Math.min(box.left, vw - CARD_W - 8)) };
+    // A place in the lower half (the child's bottom bar on a phone): the card goes ABOVE it, never on top of it (Đợt 5).
+    else if (box.top + box.height / 2 > vh / 2) pos = { top: Math.max(8, box.top - cardH - 12), left };
+    else pos = { top: Math.max(8, Math.min(box.top + box.height + 12, maxTop)), left };
   }
 
   return (

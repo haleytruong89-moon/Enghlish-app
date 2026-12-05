@@ -2534,8 +2534,8 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 
 | Mã | Sau sửa |
 |---|---|
-| CQ5 | Thanh dưới (điện thoại / iPad dọc) và cột trái (laptop) của con còn **4 mục**: **Hôm nay · Bài của mình · Tra từ · Hành trình** (chưa áp 0041 thì không có Tra từ). "Bài của mình" gồm **Đã xem** và **Đã làm**, "Tra từ" gồm **Gia sư** và **Sổ tay**: đầu trang có công tắc hai phần. Chữ "Mới" (góp ý mới) nằm trên "Bài của mình"; có góp ý mới thì bấm vào mở thẳng Đã xem, không thì mở Đã làm. Đường dẫn cũ (`/seen`, `/done`, `/tutor`, `/notebook`) giữ nguyên. |
-| CQ6 | **Hướng dẫn lần đầu cho con** (5–6 bước, dùng lại khung tour của cô): tự mở một lần trên mỗi máy, nút "Hướng dẫn" ở đầu trang để xem lại. Lời "bạn", không có số (không hiện "Bước 1 / 5" cho con), không chữ điểm. |
+| CQ5 | Thanh dưới (điện thoại, iPad mini dọc) và cột trái (laptop, iPad dọc từ 768 px trở lên) của con còn **4 mục**: **Hôm nay · Bài của mình · Tra từ · Hành trình** (chưa áp 0041 thì không có Tra từ). "Bài của mình" gồm **Đã xem** và **Đã làm**, "Tra từ" gồm **Gia sư** và **Sổ tay**: đầu trang có công tắc hai phần. Chữ "Mới" (góp ý mới) nằm trên "Bài của mình"; có góp ý mới thì bấm vào mở thẳng Đã xem, không thì mở Đã làm. Đường dẫn cũ (`/seen`, `/done`, `/tutor`, `/notebook`) giữ nguyên. |
+| CQ6 | **Hướng dẫn lần đầu cho con** (5–6 bước, dùng lại khung tour của cô): tự mở một lần cho mỗi con trên mỗi máy (hai con dùng chung iPad thì mỗi con đều được xem), nút "Hướng dẫn" ở đầu trang để xem lại; không hiện trên trang làm bài và trang nộp bài. Trên điện thoại, khung hướng dẫn nằm phía trên thanh dưới. Lời "bạn", không có số (không hiện "Bước 1 / 5" cho con), không chữ điểm. |
 
-**Cách thử trên preview:** đăng nhập An (thử) trên điện thoại hoặc iPad dọc → thanh dưới 4 mục; hướng dẫn tự mở lần đầu. Bấm "Bài của mình" → công tắc "Đã xem · Đã làm"; bấm "Tra từ" → "Gia sư · Sổ tay".
+**Cách thử trên preview:** đăng nhập An (thử) trên điện thoại → thanh dưới 4 mục (trên iPad / laptop là cột trái); hướng dẫn tự mở lần đầu. Bấm "Bài của mình" → công tắc "Đã xem · Đã làm"; bấm "Tra từ" → "Gia sư · Sổ tay".
 
