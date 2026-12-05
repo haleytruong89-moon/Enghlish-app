@@ -7,6 +7,7 @@ import type { WeekView } from "@/lib/student/weekView";
 const TODAY = "2026-12-03"; // a Thursday
 const week = (count: number, goal: number | null) => ({ today: TODAY, week: "2026-11-30", count, goal }) as unknown as WeekView;
 const overview = (over: Partial<Overview> = {}): Overview => ({
+  range: { key: "4w", start: "2026-11-06", prevStart: "2026-10-09" },
   sent: { now: 6, before: 4 },
   firstTry: { now: 72, before: 65, diff: 7 },
   waiting: { works: 2, oldestDays: 5 },

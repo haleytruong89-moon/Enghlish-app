@@ -1,6 +1,7 @@
 import { fallbackLabels, resultsCopy as c } from "@/lib/copy/vi";
 import type { Overview } from "@/lib/results/overview";
 import { pct, type TagAgg, type UnitScore, type WorkScore } from "@/lib/results/score";
+import type { OffAppView } from "@/lib/offapp/view";
 import { OverviewView } from "./OverviewView";
 import { Score } from "./Score";
 
@@ -51,8 +52,10 @@ function TagList({ tags, labels }: { tags: TagAgg[]; labels: Readonly<Record<str
 }
 
 /** The views of Tiến bộ. Presentational; the page loads the data after the gate. The tab row is the page's (SectionTabs). */
-export function ResultsView({ learnerId, tab, works, units, tags, tagLabels, overview }: {
+export function ResultsView({ learnerId, tab, works, units, tags, tagLabels, overview, offApp }: {
   learnerId: string; tab: ResultTab; works: WorkScore[]; units: UnitScore[]; tags: TagAgg[]; tagLabels: Readonly<Record<string, string>>; overview: Overview;
+  /** PL4: paper / link / reading work of the period (Tổng quan only); undefined = not loaded. */
+  offApp?: OffAppView | null;
 }) {
   return (
     <div className="flex flex-col gap-3" data-testid="results-view" data-tab={tab}>
@@ -63,7 +66,7 @@ export function ResultsView({ learnerId, tab, works, units, tags, tagLabels, ove
           <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-[#2f7d4f]" />{c.legend.high}</span>
         </p>
       ) : null}
-      {tab === "overview" ? <OverviewView learnerId={learnerId} overview={overview} works={works} units={units} tagLabels={tagLabels} /> : null}
+      {tab === "overview" ? <OverviewView learnerId={learnerId} overview={overview} works={works} units={units} tagLabels={tagLabels} offApp={offApp} /> : null}
       {tab !== "overview" && works.length === 0 ? <p className="rounded-xl border border-line bg-white px-4 py-3 text-sm text-muted" data-testid="results-empty">{c.empty}</p> : null}
       {works.length > 0 && tab === "unit" ? <UnitList units={units} /> : null}
       {works.length > 0 && tab === "tag" ? <TagList tags={tags} labels={tagLabels} /> : null}

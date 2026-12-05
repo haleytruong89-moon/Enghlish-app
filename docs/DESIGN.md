@@ -791,3 +791,9 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - `StudentTabs` vẽ 4 mục (`nav-today` · `nav-mine` · `nav-lookup` · `nav-journey`); `StudentSubTabs` vẽ công tắc hai phần ở đầu trang (`nav-seen` · `nav-done`, `nav-tutor` · `nav-notebook`). Dấu "Mới" trên mục khi ở ngoài nhóm, trên công tắc khi ở trong nhóm.
 - `components/tour/ChildTour.tsx` + `lib/tour/childSteps.ts` (khóa máy theo từng con `eos.childTour.v1.<learnerId>.seen`): `GuidedTour` thêm `showStepCount` (tắt cho con: màn của con không có số ngoài số việc) và đặt khung PHÍA TRÊN chỗ được chỉ khi chỗ đó ở nửa dưới màn hình (thanh dưới của con). `StudentDeskShell` có `tour` (tắt ở Player và trang nộp bài) và `pageSwitch` (tắt ở trang chi tiết có nút quay lại).
 
+### 19.49. Tiến bộ: khoảng thời gian + bài giấy / link / đọc (PL4, không SQL)
+
+- `lib/results/overview.ts`: `RangeKey` 4w · 12w · year; `overviewRange` (năm học từ 01/09, không có khoảng trước), `worksInRange`; `buildOverview(..., range)` (mặc định 4w như cũ). Trang Tiến bộ truyền `byTag(worksInRange(...))` để mục kiến thức theo khoảng; `?range=` sai → 4w.
+- `lib/offapp/{load,view}.ts`: đọc (admin, sau cổng `tutorwork:read`) **mọi dòng** của em, không lọc ngày: `submissions`, `results` **có `attempt_id is null`** (bỏ kết quả Studio, đã ở tỉ lệ đúng), `reading_reports`, cùng `tutorwork_settings.reading_min_questions` (mặc định 4). `buildOffApp` chọn dòng hiện hành của mỗi chuỗi **trước** khi lọc khoảng (sửa ngày ra ngoài khoảng thì dòng cũ không hiện lại); đếm bài khác nhau con tự nộp / người lớn nộp thay (bài con đã từng nộp thì không tính "nộp thay"); tổng chỉ lần làm đầu **không gợi ý** (bài có gợi ý liệt kê riêng, đếm `hinted`); dòng đọc dưới ngưỡng có `thin`. Hiển thị ở `OverviewView` (phần riêng, không vào tỉ lệ đúng).
+- `lib/family/load.ts`: thẻ Cả nhà truyền mục kiến thức của 4 tuần (`worksInRange(..., overviewRange("4w"))`) để "Cần luyện thêm" khớp Tiến bộ.
+
