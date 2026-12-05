@@ -324,12 +324,13 @@ test.describe("no sideways scrolling on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-  test("the student's four tabs fit a phone: Hôm nay, Đã xem, Đã làm, Hành trình", async ({ page }) => {
+  test("the student's main tabs fit a phone (Đợt 5): Hôm nay, Bài của mình (Đã xem · Đã làm), Hành trình", async ({ page }) => {
     await loginAs(page, "studentNguyen");
     await expect(page.getByTestId("student-nav")).toBeVisible();
     expect(await fits(page)).toBe(true);
+    await page.getByTestId("nav-mine").click();
     for (const [tab, view] of [["seen", "seen-page"], ["done", "done-page"], ["journey", "journey-page"], ["today", "today-view"]] as const) {
-      await page.getByTestId(`nav-${tab}`).click();
+      await page.getByTestId(`nav-${tab}`).click(); // seen / done: the switch of Bài của mình; journey / today: main tabs
       await expect(page.getByTestId(view)).toBeVisible();
       await expect(page.getByTestId("student-nav")).toBeVisible();
       expect(await fits(page), tab).toBe(true);

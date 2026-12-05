@@ -16,7 +16,7 @@ export default async function CardPage({ params, searchParams }: { params: Promi
   if (base.kind !== "ok" || !card) notFound();
   const fromNotebook = sp.from === "notebook";
   return (
-    <StudentDeskShell active={fromNotebook ? "notebook" : "tutor"} learnerId={base.learnerId} seenTimes={(base.seenFirst ?? []).map((r) => r.newsAt)} showTestBadge={base.isTest} tutorReady={base.tutorReady}>
+    <StudentDeskShell active={fromNotebook ? "notebook" : "tutor"} learnerId={base.learnerId} seenTimes={(base.seenFirst ?? []).map((r) => r.newsAt)} showTestBadge={base.isTest} tutorReady={base.tutorReady} pageSwitch={false}>
       <div className="mx-auto flex max-w-3xl flex-col gap-4" data-testid="card-page">
         <Link href={fromNotebook ? "/notebook" : "/tutor"} className="self-start">{fromNotebook ? notebookCopy.back : notebookCopy.backTutor}</Link>
         <VocabCard card={card} askId={null} saved={fromNotebook} />
