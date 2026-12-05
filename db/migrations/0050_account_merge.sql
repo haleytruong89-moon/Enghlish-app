@@ -279,6 +279,7 @@ revoke execute on function english.eng_launcher_role(uuid) from public, anon, au
 revoke execute on function english.eng_launcher_family(uuid) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_learner_link(uuid) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_launcher_name_matches(uuid, text) from public, anon, authenticated, service_role;
+revoke execute on function english.eng_name_key(text) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_merge_student_account(uuid, uuid, text) from public, anon, authenticated, service_role;
 revoke execute on function english.eng_revert_student_account(uuid, text) from public, anon, authenticated, service_role;
 
