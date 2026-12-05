@@ -21,6 +21,7 @@
     "db:seed-throwaway": "tsx --env-file-if-exists=.env.local scripts/seed-throwaway.ts",
     "db:seed-ipa": "tsx --env-file-if-exists=.env.local scripts/seed-ipa.ts",
     "db:create-family": "tsx --env-file-if-exists=.env.local scripts/create-real-family.ts",
+    "db:merge-account": "tsx --env-file-if-exists=.env.local scripts/merge-child-account.ts",
     "db:import-frame": "tsx --env-file-if-exists=.env.local scripts/import-frame.ts",
     "gen:config": "tsx scripts/gen-config-sql.ts",
     "doctor": "tsx --env-file-if-exists=.env.local scripts/doctor.ts",

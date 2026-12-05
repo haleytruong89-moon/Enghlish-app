@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { ActivityBeat } from "@/components/student/ActivityBeat";
 import { LinkSubmit } from "@/components/student/submit/LinkSubmit";
 import { PaperSubmit } from "@/components/student/submit/PaperSubmit";
 import { StudentDeskShell } from "@/components/student/desk/StudentDeskShell";
@@ -18,6 +19,8 @@ export default async function SubmitPage({ params }: { params: Promise<{ assignm
   if (base.kind !== "ok" || !item) notFound();
   return (
     <StudentDeskShell active="today" learnerId={base.learnerId} seenTimes={(base.seenFirst ?? []).map((r) => r.newsAt)} showTestBadge={base.isTest} tutorReady={base.tutorReady} tour={false} pageSwitch={false}>
+      {/* H4: keeps the Launcher's ?nhiem_vu= with this sending; paper / link work counts 0 minutes (parents' Q3, 05/12). */}
+      <ActivityBeat kind="assignment" workId={item.assignmentId} once />
       <div className="mx-auto flex max-w-3xl flex-col gap-4" data-testid="submit-page" data-kind={item.kind}>
         {item.kind === "pdf" ? <PaperSubmit key={item.assignmentId} item={item} maxPages={maxPages} /> : <LinkSubmit key={item.assignmentId} item={item} maxPages={maxPages} />}
       </div>

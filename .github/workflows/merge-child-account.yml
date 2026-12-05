@@ -1,0 +1,108 @@
+name: Merge child account
+
+# B2 (bàn giao Launcher 05/12/2026, bố mẹ duyệt 05/12): mỗi con MỘT tài khoản = tài khoản Launcher. Chạy tay, phụ huynh bấm.
+# Công cụ: scripts/merge-child-account.ts; SQL: db/migrations/0050_account_merge.sql (phải áp trước).
+#   list      chỉ đọc: các em đang nối tài khoản nào, tên các tài khoản con trong Launcher.
+#   rehearse  DIỄN TẬP trên gia đình THỬ (gộp → kiểm → hoàn tác → kiểm). Không đụng em thật.
+#   merge     GỘP THẬT một em (gõ GOP) vào tài khoản con DUY NHẤT của Launcher có tên khớp tên em. Chỉ chạy khi:
+#             (1) biến ENGLISH_UNDER_LAUNCHER = true (English đã chạy dưới /tieng-anh, Launcher đã mở cửa vào), và
+#             (2) "Weekly backup (encrypted)" đã chạy XANH trong 24 giờ qua.
+#   revert    HOÀN TÁC lần gộp mới nhất của một em (gõ HOANTAC).
+# Mỗi thay đổi là một transaction: dữ liệu của em phải y nguyên, tài khoản mới phải thấy em, tài khoản cũ không thấy; sai → hủy hết.
+# Log không in email, mật khẩu hay mã tài khoản đầy đủ (repo công khai nên log ai cũng đọc được).
+#
+# Chỉ chạy từ nhánh main (code đã được bố mẹ gộp), không chạy từ nhánh phụ.
+# Secrets: DATABASE_URL; rehearse thêm SUPABASE_SERVICE_ROLE_KEY (tạo tài khoản diễn tập).
+# Variables: NEXT_PUBLIC_SUPABASE_URL; ENGLISH_UNDER_LAUNCHER (đặt true khi được phép gộp thật).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Làm gì'
+        type: choice
+        options: [list, rehearse, merge, revert]
+        default: list
+      learner:
+        description: 'Em nào (An / Nguyên) — cho merge và revert'
+        required: false
+        default: ''
+      confirm:
+        description: 'merge: gõ GOP · revert: gõ HOANTAC · list/rehearse: để trống'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: merge-child-account
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check secrets are present (without printing them)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          need="DATABASE_URL"
+          [ "$MODE" = "rehearse" ] && need="$need SUPABASE_SERVICE_ROLE_KEY NEXT_PUBLIC_SUPABASE_URL"
+          missing=""
+          for v in $need; do test -n "${!v}" || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "Thiếu:$missing — thêm ở Settings → Secrets and variables → Actions." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - name: A green backup in the last 24 hours (merge only)
+        if: ${{ inputs.mode == 'merge' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow backup.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // ""')
+          if [ -z "$last" ] || [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt 86400 ]; then
+            {
+              echo "## Chưa gộp"
+              echo
+              echo "Chưa có bản sao lưu XANH trong 24 giờ qua. Vào Actions → **Weekly backup (encrypted)** → Run workflow, đợi xanh (có dòng \"Restore check PASSED\"), rồi chạy lại."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Bản sao lưu xanh gần nhất: $last"
+      - name: Run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          # Inputs go through env (never interpolated into the shell script) and are validated by the script.
+          MODE: ${{ inputs.mode }}
+          LEARNER: ${{ inputs.learner }}
+          ENGLISH_UNDER_LAUNCHER: ${{ vars.ENGLISH_UNDER_LAUNCHER }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -uo pipefail
+          status=0
+          npm run --silent db:merge-account > /tmp/out.txt 2>&1 || status=$?
+          clean() { grep -v -i "postgres://\|postgresql://\|sb_secret_\|eyJ" /tmp/out.txt || true; }
+          {
+            if [ "$status" -eq 0 ]; then echo "## Merge child account · $MODE"; else echo "## Merge child account · $MODE · LỖI (không đổi gì)"; fi
+            echo
+            echo '```'
+            clean
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          clean
+          exit "$status"
