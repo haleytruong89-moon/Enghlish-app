@@ -2541,7 +2541,7 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 
 ## CL2 · "Tiến bộ của mình" trên Hành trình của con (05/12/2026)
 
-**Không có SQL**, không AI (audit 01/12 CL2, theo D3). Thẻ mới trên Hành trình: **số bài con tự nộp mỗi tuần** (5 tuần gần đây, dạng cột; tuần đạt mục tiêu có dấu ✓) và **Unit con đã làm gần đây** (Đang học / Đã xong, khoảng một tháng qua). Không cần thầy/cô xác nhận gì; **không** tỉ lệ đúng, không điểm, không so sánh. Mọi số nằm trong `data-count="work"`, ngày trong `<time>`.
+**Không có SQL**, không AI (audit 01/12 CL2, theo D3). Thẻ mới trên Hành trình: **số bài đã nộp mỗi tuần** (5 tuần gần đây, dạng cột, đếm giống mục tiêu tuần: cả bài giấy người lớn nộp thay vào tuần đã chọn; tuần đạt mục tiêu có dấu ✓) và **Unit đang học / vừa xong** (lấy đúng trạng thái trên đường lên đỉnh: "Đang học" app tự đặt khi con nộp bài, "Đã xong" do thầy/cô bấm, trong 5 tuần; tối đa 6). Số bài không cần chờ ai chấm; **không** tỉ lệ đúng, không điểm, không so sánh. Mọi số nằm trong `data-count="work"`, ngày trong `<time>`.
 
 **Cách thử:** đăng nhập An (thử) → Hành trình → thẻ "Tiến bộ của mình".
 

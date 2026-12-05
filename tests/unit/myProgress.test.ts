@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { MyProgressCard } from "@/components/student/journey/MyProgressCard";
 import { myProgressCopy as c } from "@/lib/copy/vi";
 import type { GoalRow } from "@/lib/student/goal";
+import type { JourneyNode } from "@/lib/journey/path";
 import { buildMyProgress } from "@/lib/student/myProgress";
 import type { WeekFacts } from "@/lib/student/weekView";
 
@@ -33,20 +34,19 @@ describe("Tiến bộ của mình (CL2)", () => {
     expect(p.weeks.find((w) => w.week === "2026-11-30")?.met).toBe(true);
     expect(p.weeks.find((w) => w.week === "2026-11-16")?.met).toBe(false);
   });
-  it("Units worked on in the last 4 weeks: the newest event per Unit, 'đang học' or 'đã xong', newest first", () => {
-    const p = buildMyProgress(
-      facts({
-        unitEvents: [
-          { u: "U4", s: "in_progress", at: "2026-11-10T03:00:00Z" },
-          { u: "U4", s: "done", at: "2026-11-20T03:00:00Z" },
-          { u: "U5", s: "in_progress", at: "2026-12-01T03:00:00Z" },
-          { u: "U6", s: "not_started", at: "2026-12-02T03:00:00Z" },
-          { u: "U1", s: "done", at: "2026-10-01T03:00:00Z" }, // too old
-        ],
-      }),
-      (code) => (code === "U5" ? "Unit 5 · Space" : null),
-    );
-    expect(p.units.map((u) => [u.code, u.title, u.status])).toEqual([["U5", "Unit 5 · Space", "in_progress"], ["U4", null, "done"]]);
+  it("Units from the mountain's merged statuses: 'đang học' now (the app's automatic one included), then 'đã xong' in the five weeks; never skipped", () => {
+    const node = (code: string, ord: number, status: JourneyNode["status"], doneOn: string | null = null) => ({ code, ord, title: `Unit ${ord}`, status, doneOn }) as JourneyNode;
+    const p = buildMyProgress(facts(), [
+      node("U1", 1, "done", "2026-10-01"), // done before the five weeks
+      node("U4", 4, "done", "2026-11-20"),
+      node("U5", 5, "in_progress"),
+      node("U6", 6, "not_started"),
+      node("U7", 7, "skipped"),
+      node("U3", 3, "done", "2026-11-03"), // inside (the oldest week starts 02/11)
+    ]);
+    expect(p.units.map((u) => [u.code, u.status])).toEqual([["U5", "in_progress"], ["U4", "done"], ["U3", "done"]]);
+    const many = buildMyProgress(facts(), Array.from({ length: 10 }, (_, i) => node(`U${i + 1}`, i + 1, "done", "2026-12-04")));
+    expect(many.units).toHaveLength(6);
   });
   it("the card: every number inside data-count, dates in <time>, no %, no a/b outside counts", () => {
     const h = renderToStaticMarkup(createElement(MyProgressCard, { view: buildMyProgress(facts({ goals: [goal(2)] })) }));

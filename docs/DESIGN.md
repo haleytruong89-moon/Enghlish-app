@@ -793,6 +793,6 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 
 ### 19.48. "Tiến bộ của mình" (CL2, không SQL)
 
-- `lib/student/myProgress.ts`: `buildMyProgress(weekFacts, titleOf)` → 5 tuần (tuần này + 4 tuần trước; `eng_week_facts_of` luôn giữ ≥ 28 ngày trước thứ Hai tuần này) với số bài đếm như mục tiêu tuần (`countsByWeek`, `weekResult`) + Unit có sự kiện mới nhất "đang học" / "đã xong" trong 28 ngày (sự kiện Unit của giáo trình chính, L2). Đồng hồ = `facts.now` của database.
+- `lib/student/myProgress.ts`: `buildMyProgress(weekFacts, titleOf)` → 5 tuần (tuần này + 4 tuần trước; `eng_week_facts_of` luôn giữ ≥ 28 ngày trước thứ Hai tuần này) với số bài đếm như mục tiêu tuần (`countsByWeek`, `weekResult`) + Unit lấy từ `journey.nodes` (trạng thái đã gộp như núi, gồm "Đang học" tự động L2): đang học, rồi đã xong có `doneOn` trong 5 tuần; bỏ Unit bỏ qua; tối đa 6. Đồng hồ = `facts.now` của database.
 - `components/student/journey/MyProgressCard.tsx` trên `JourneyView`.
 

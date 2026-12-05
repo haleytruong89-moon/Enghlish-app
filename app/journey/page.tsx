@@ -27,7 +27,7 @@ export default async function JourneyPage() {
           levels={growth.levels}
           cando={growth.cando}
           thenNow={growth.thenNow}
-          progress={week ? buildMyProgress(week.facts, (code) => data.journey.nodes.find((n) => n.code === code)?.title ?? null) : null}
+          progress={week ? buildMyProgress(week.facts, data.journey.nodes) : null}
         />
       ) : (
         <div className="mx-auto max-w-xl py-8">

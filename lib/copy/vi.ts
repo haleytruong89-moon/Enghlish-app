@@ -4354,17 +4354,17 @@ export const childTourCopy = {
 // CL2 (audit 01/12, D3): "Tiến bộ của mình" on Hành trình — the child's own counts, no rate of right answers, no score, no comparison.
 export const myProgressCopy = {
   title: "Tiến bộ của mình",
-  intro: "Bài bạn tự nộp mỗi tuần. Không cần chờ ai chấm.",
+  intro: "Số bài bạn đã nộp mỗi tuần. Nộp là được tính, không cần chờ ai chấm.",
   chartLabel: "Số bài bạn nộp trong các tuần gần đây",
   thisWeek: "Tuần này",
   weekOf: "Tuần",
   pieces: (n: number) => `${n} bài`,
-  metMark: "đạt mục tiêu",
+  metMark: "đạt mục tiêu tuần",
   totalStart: "Cộng lại các tuần này: ",
   totalCount: (n: number) => `${n} bài`,
   empty: "Bạn nộp bài nào thì cột của tuần đó cao lên.",
-  unitsTitle: "Unit bạn đã làm gần đây",
-  unitsNote: "Trong khoảng một tháng qua.",
+  unitsTitle: "Unit bạn đang học và vừa xong",
+  unitsNote: "Giống trên đường lên đỉnh.",
   unitStatus: { in_progress: "Đang học", done: "Đã xong" },
-  unitsEmpty: "Làm một bài của Unit nào, Unit đó sẽ hiện ở đây.",
+  unitsEmpty: "Khi bạn bắt đầu một Unit, Unit đó sẽ hiện ở đây.",
 } as const;
