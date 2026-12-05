@@ -87,11 +87,11 @@ describe("link / PDF cards (inside Hôm nay and /done/[ref])", () => {
 });
 
 describe("student tabs", () => {
-  it("shows the four tabs and marks the current one", () => {
+  it("shows the main tabs (Đợt 5) and marks the group of the current page", () => {
     const h = render(createElement(StudentTabs, { active: "done", learnerId: "l", seenTimes: [] }));
-    for (const t of ["Hôm nay", "Đã xem", "Đã làm", "Hành trình"]) expect(h).toContain(t);
+    for (const t of ["Hôm nay", "Bài của mình", "Hành trình"]) expect(h).toContain(t);
     expect(h.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(h).toMatch(/aria-current="page"[^>]*>(?:<svg.*?<\/svg>)?<span>Đã làm/);
+    expect(h).toMatch(/aria-current="page"[^>]*>(?:<svg.*?<\/svg>)?<span>Bài của mình/);
     expect(h).not.toContain("Bài luyện");
   });
 });

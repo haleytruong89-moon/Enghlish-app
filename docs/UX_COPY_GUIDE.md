@@ -468,3 +468,7 @@ Khác với kế hoạch: câu giới thiệu "Mỗi điều là một việc {t
 - `activityCopy` (chỉ người lớn): tab "Hoạt động"; mỗi dòng bắt đầu bằng việc ("Con nộp «…»", "Người lớn nhập «…» cho con", "«…» đã được xem / góp ý", "Đang làm dở «…» · đã trả lời n/N câu", "Buổi học được ghi"). Bản nháp chỉ nói số câu đã trả lời, không bao giờ số câu đúng.
 - `weeklySummaryCopy`: "Tổng kết tuần", mỗi dòng "Nhãn: giá trị" để dán Zalo đọc được; phần không đọc được ghi "…: chưa đọc được". Không chữ so sánh hai con.
 
+## Bàn học của con 4 mục + hướng dẫn · Đợt 5 (05/12/2026)
+- `studentDeskCopy.groups`: "Hôm nay", "Bài của mình", "Tra từ", "Hành trình". Tên trang bên trong giữ nguyên ("Đã xem", "Đã làm", "Gia sư", "Sổ tay").
+- `childTourCopy`: xưng "bạn", mỗi bước một hai câu, không số, không chữ điểm / quá hạn.
+

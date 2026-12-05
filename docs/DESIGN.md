@@ -785,3 +785,9 @@ Thiết kế: `docs/superpowers/specs/2026-11-26-ia-huong-b-design.md`.
 - "Ngày có học" = ngày có bài con tự nộp, bản nháp, hoặc buổi học được tính (phụ huynh chọn 03/12); "được xem / góp ý" không tính bài người lớn tự nhập. Mỗi khung con có nút sao chép riêng; "Sao chép cả nhà" chỉ cho phụ huynh có từ 2 con.
 - Đường dẫn: `/learners/[id]/activity` (tab "Hoạt động" của Tiến bộ, quyền `tutorwork:read` như Hôm nay); `/week?w=<thứ Hai>` (người lớn; mỗi con cổng `tutorwork:read` + `goals:read`; tuần này và 4 tuần trước; sai → 404). Nhóm Phụ huynh có "Tổng kết tuần".
 
+### 19.47. Bàn học của con: 4 mục + hướng dẫn lần đầu · Đợt 5 (không SQL)
+
+- `lib/student/deskTabs.ts`: `DeskTab` (6 trang) → `DeskGroup` (4 mục: today · mine · lookup · journey); `deskGroups(tutorReady)`; `groupHref` (Bài của mình → `/seen` khi có "Mới", ngược lại `/done`; trong nhóm giữ trang đang mở).
+- `StudentTabs` vẽ 4 mục (`nav-today` · `nav-mine` · `nav-lookup` · `nav-journey`); `StudentSubTabs` vẽ công tắc hai phần ở đầu trang (`nav-seen` · `nav-done`, `nav-tutor` · `nav-notebook`). Dấu "Mới" trên mục khi ở ngoài nhóm, trên công tắc khi ở trong nhóm.
+- `components/tour/ChildTour.tsx` + `lib/tour/childSteps.ts` (khóa máy `eos.childTour.v1.seen`): `GuidedTour` thêm `showStepCount` (tắt cho con: màn của con không có số ngoài số việc).
+

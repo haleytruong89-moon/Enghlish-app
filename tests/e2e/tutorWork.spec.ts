@@ -354,6 +354,7 @@ test.describe.serial("S5b-1 tutor work", () => {
     expect(saved.status()).toBe(201);
     await page.context().clearCookies();
     await loginAs(page, "studentNguyen");
+    await page.getByTestId("nav-mine").click(); // Đợt 5: Bài của mình = Đã xem + Đã làm
     await page.getByTestId("nav-seen").click(); // W4b: "Việc cần ôn" moved from the old home to the top of Đã xem
     await expect(page).toHaveURL(/\/seen$/);
     const box = page.getByTestId("review-by-domain");

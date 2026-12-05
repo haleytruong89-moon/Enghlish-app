@@ -39,8 +39,10 @@ const CARD_W = 340;
  * (`navigator.webdriver`), so browser tests are not blocked by it; they open it with the button. Steps point at `data-testid`s; a
  * step whose place is not on this page or not on screen is shown in the middle without a highlight.
  */
-export function GuidedTour({ steps: given, seenKey, autoStart, afterSeen, openText, openLabel, openTestId, openClassName }: {
+export function GuidedTour({ steps: given, seenKey, autoStart, afterSeen, openText, openLabel, openTestId, openClassName, showStepCount = true }: {
   steps: TourStep[]; seenKey: string; autoStart: boolean; openText: string; openLabel: string; openTestId: string; openClassName?: string;
+  /** false on the child's desk: a child's screen shows no number outside the work counts (Đợt 5). */
+  showStepCount?: boolean;
   /** Open by itself only once this other tour was seen (two tours never open at once on a new device). */
   afterSeen?: string;
 }) {
@@ -133,7 +135,7 @@ export function GuidedTour({ steps: given, seenKey, autoStart, afterSeen, openTe
           )}
           <div ref={card} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" data-testid={`tour-step-${step.key}`}
             className="fixed flex max-w-[calc(100vw-16px)] flex-col gap-3 rounded-2xl bg-white p-5 shadow-xl" style={{ ...pos, width: CARD_W }}>
-            <p className="text-xs font-semibold text-muted">{c.stepOf(i! + 1, steps.length)}</p>
+            {showStepCount ? <p className="text-xs font-semibold text-muted">{c.stepOf(i! + 1, steps.length)}</p> : null}
             <h2 id="tour-title" className="text-lg font-bold text-[#1f4439]">{step.title}</h2>
             <p id="tour-body" className="text-sm leading-relaxed">{step.body}</p>
             <div className="flex flex-wrap items-center gap-2">
