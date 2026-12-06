@@ -2539,6 +2539,12 @@ Phần nào không đọc được ghi "chưa đọc được", không hiện 0.
 
 **Cách thử trên preview:** đăng nhập An (thử) trên điện thoại → thanh dưới 4 mục (trên iPad / laptop là cột trái); hướng dẫn tự mở lần đầu. Bấm "Bài của mình" → công tắc "Đã xem · Đã làm"; bấm "Tra từ" → "Gia sư · Sổ tay".
 
+## CL2 · "Tiến bộ của mình" trên Hành trình của con (05/12/2026)
+
+**Không có SQL**, không AI (audit 01/12 CL2, theo D3). Thẻ mới trên Hành trình: **số bài đã nộp mỗi tuần** (5 tuần gần đây, dạng cột, đếm giống mục tiêu tuần: cả bài giấy người lớn nộp thay vào tuần đã chọn; tuần đạt mục tiêu có dấu ✓) và **Unit đang học / vừa xong** (lấy đúng trạng thái trên đường lên đỉnh: "Đang học" app tự đặt khi con nộp bài, "Đã xong" do thầy/cô bấm, trong 5 tuần; tối đa 6). Số bài không cần chờ ai chấm; **không** tỉ lệ đúng, không điểm, không so sánh. Mọi số nằm trong `data-count="work"`, ngày trong `<time>`.
+
+**Cách thử:** đăng nhập An (thử) → Hành trình → thẻ "Tiến bộ của mình".
+
 ## PL4 · Tiến bộ: chọn khoảng thời gian + phần bài giấy, bài link, bài đọc (05/12/2026)
 
 **Không có SQL**, không AI (audit 01/12 PL4; phụ huynh chọn 05/12: "cả năm học từ 01/09", bài giấy / link / đọc là **phần riêng, không trộn vào tỉ lệ đúng**).

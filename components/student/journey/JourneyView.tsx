@@ -5,7 +5,9 @@ import { WeekCard } from "@/components/student/goal/WeekCard";
 import type { CandoItem } from "@/lib/student/cando";
 import type { LevelsView } from "@/lib/student/levels";
 import type { ThenNowView } from "@/lib/student/thenNow";
+import type { MyProgress } from "@/lib/student/myProgress";
 import { CandoCard } from "./CandoCard";
+import { MyProgressCard } from "./MyProgressCard";
 import { LevelsCard } from "./LevelsCard";
 import { ThenNowCard } from "./ThenNowCard";
 import type { ShownAchievements, WeekView } from "@/lib/student/weekView";
@@ -16,7 +18,7 @@ import { PathList } from "./PathList";
 
 /** The student's Hành trình page body (W4a: the mountain, the list, the summary, other curricula; W4d: the week; W4e: level names, can-do cards, then-now). Counts of the child's own work only; no score anywhere. */
 export function JourneyView({
-  journey, week = null, achievements = null, levels = null, cando = null, thenNow = null,
+  journey, week = null, achievements = null, levels = null, cando = null, thenNow = null, progress = null,
 }: {
   journey: Journey;
   /** W4d: this week, the goal and the soft streak (null = not available yet). */
@@ -26,6 +28,8 @@ export function JourneyView({
   levels?: LevelsView | null;
   cando?: readonly CandoItem[] | null;
   thenNow?: ThenNowView | null;
+  /** CL2: the child's own counts week by week and the Units worked on lately (no adult confirmation needed). */
+  progress?: MyProgress | null;
 }) {
   return (
     <div className="mx-auto max-w-5xl" data-testid="journey-page">
@@ -63,6 +67,7 @@ export function JourneyView({
         </div>
       </div>
       <div className="mt-5 flex flex-col gap-5">
+        {progress ? <MyProgressCard view={progress} /> : null}
         {cando ? <CandoCard items={cando} /> : null}
         {achievements ? <AchievementsCard shown={achievements} /> : null}
         {thenNow ? <ThenNowCard view={thenNow} /> : null}
